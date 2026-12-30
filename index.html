@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2b1e16">
+<title>Crave & Sip | Digital Menu</title>
+<style>
+:root{--brown:#2b1e16;--cream:#fdfaf6;--gold:#f4b41a;--muted:#75685e;--line:#eadfd3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--brown);color:white;padding:17px 16px;text-align:center;box-shadow:0 3px 14px #0002}
+.brand{font-weight:900;font-size:27px;letter-spacing:2px}.brand span{color:var(--gold)}header p{margin:6px 0 0;font-size:12px;color:#eee0d2;letter-spacing:.5px}
+.hero{padding:25px 18px 14px;text-align:center}.hero h1{font-size:25px;margin:4px 0 8px}.hero p{margin:0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:12px 14px;position:sticky;top:76px;background:var(--cream);z-index:4;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid var(--line);border-radius:22px;padding:9px 14px;background:white;color:var(--brown);font-weight:700;font-size:13px;cursor:pointer}.tab.active{background:var(--gold);border-color:var(--gold)}
+main{max-width:850px;margin:auto;padding:8px 14px 115px}.section-title{font-size:20px;margin:16px 2px 12px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.item{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;min-height:130px;box-shadow:0 2px 8px #38231308}
+.item h3{font-size:14px;line-height:1.35;margin:0 0 7px}.item .desc{font-size:11px;color:var(--muted);line-height:1.4;flex:1}.item-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:6px}.price{font-weight:800;font-size:15px}.add{background:var(--brown);color:white;border:0;border-radius:8px;padding:8px 13px;font-weight:700;cursor:pointer}.qty{display:flex;align-items:center;gap:9px;font-weight:800}.qty button{width:27px;height:27px;border:0;border-radius:7px;background:var(--gold);font-size:17px;font-weight:bold;cursor:pointer}
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:var(--brown);color:white;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;z-index:6;box-shadow:0 -4px 15px #0002}.cartbar small{display:block;color:#e8d8c9;font-size:11px;margin-top:3px}.cartbar button{background:var(--gold);border:0;border-radius:9px;padding:12px 17px;font-weight:900;color:var(--brown);cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:flex-end;justify-content:center}.overlay.show{display:flex}.modal{background:var(--cream);width:100%;max-width:600px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal h2{margin:0 0 14px}.close{border:0;background:#eee1d5;border-radius:50%;width:32px;height:32px;font-size:20px;cursor:pointer}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.cart-row strong{white-space:nowrap}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;padding:15px 0}
+input,textarea{width:100%;padding:12px;border:1px solid #d9cabc;border-radius:9px;margin:6px 0 12px;font:inherit;background:white}label{font-size:12px;font-weight:700}.send{width:100%;background:#168b4b;color:white;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:10px}
+footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
+@media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center}.modal{border-radius:18px}.tabs{justify-content:center;top:76px}}
+@media(max-width:360px){.menu-grid{grid-template-columns:1fr}.brand{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p></header>
+<section class="hero"><h1>Good Food. Great Moments.</h1><p>Explore our menu and send your order directly to WhatsApp.</p></section>
+<nav class="tabs" id="tabs"></nav>
+<main id="menu"></main>
+<footer>Thank you for choosing Crave & Sip ❤️</footer>
+<div class="cartbar"><div><strong id="cartCount">0 items</strong><small id="cartTotal">Total: ₹0</small></div><button onclick="openCart()">VIEW CART →</button></div>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><div class="modal">
+<div class="modal-head"><h2>Your Order</h2><button class="close" onclick="closeCart()">×</button></div>
+<div id="cartItems"></div><div class="total"><span>Total</span><span id="modalTotal">₹0</span></div>
+<label for="customer">Your name</label><input id="customer" placeholder="Enter your name">
+<label for="table">Table number</label><input id="table" placeholder="e.g. 05">
+<label for="note">Special instructions (optional)</label><textarea id="note" rows="2" placeholder="Less spicy, no onion..."></textarea>
+<button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint">Your WhatsApp app will open with the order message ready to send.</p>
+</div></div>
+<script>
+const WHATSAPP_NUMBER="919053352413";
+const menuData=[
+["Mocktails",[["Virgin Mint Mojito",110],["Blue Lagoon",120],["Watermelon Cooler",130],["Green Apple Fizz",140]]],
+["Shakes",[["Classic Cold Coffee",120],["Oreo Crunch Shake",150],["Dark Chocolate Thick Shake",170],["KitKat Berry Shake",180]]],
+["Regular Drinks",[["Fresh Lime Soda",70],["Lemon Iced Tea",90],["Peach Iced Tea",100],["Soft Drink (Can)",60]]],
+["Pizza",[["Classic Margherita (8 inch)",160],["Sweet Corn & Cheese Pizza",190],["Farmhouse Veggie Pizza",230],["Paneer Tikka Pizza",270]]],
+["Burgers",[["Crispy Aloo Tikki Burger",60],["Veggie Delight Burger",75],["Cheese Melt Veg Burger",85],["Spicy Tandoori Burger",95]]],
+["Pasta",[["Red Sauce Arrabbiata Pasta",150],["White Sauce Alfredo Pasta",170],["Pink Sauce Mix Pasta",180]]],
+["Sides",[["Salted French Fries",80],["Peri-Peri Masala Fries",100],["Veg Cheese Nuggets (6 pcs)",120],["Cheesy Peri-Peri Fries",140]]],
+["Nachos",[["Classic Salsa Nachos",110],["Loaded Cheese Nachos",150]]],
+["Garlic Bread",[["Classic Garlic Bread (4 pcs)",90],["Cheese Garlic Bread (4 pcs)",110],["Corn & Jalapeno Garlic Bread",125]]],
+["Sandwiches",[["Veg Coleslaw Grill Sandwich",90],["Corn & Cheese Grill Sandwich",110],["Tandoori Paneer Grill Sandwich",140]]]
+];
+const cart={};
+const money=n=>"₹"+n;
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
+function render(){
+ const tabs=document.getElementById("tabs"),menu=document.getElementById("menu");
+ tabs.innerHTML=menuData.map(([cat],i)=>`<button class="tab ${i===0?"active":""}" onclick="showCategory('${slug(cat)}',this)">${cat}</button>`).join("");
+ menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);return `<article class="item"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></article>`}).join("")}</div></section>`).join("");
+}
+function showCategory(id,btn){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
+function changeQty(id,price,name,delta){const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
+function total(){return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0)}
+function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
+function updateCart(){document.getElementById("cartCount").textContent=count()+" items";document.getElementById("cartTotal").textContent="Total: "+money(total())}
+function openCart(){if(!count()){alert("Please add an item to your cart first.");return}document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");document.getElementById("modalTotal").textContent=money(total());document.getElementById("overlay").classList.add("show")}
+function closeCart(){document.getElementById("overlay").classList.remove("show")}
+function sendOrder(){if(!count()){alert("Your cart is empty.");return}const customer=document.getElementById("customer").value.trim(),table=document.getElementById("table").value.trim();if(!customer||!table){alert("Please enter your name and table number.");return}let msg=`*CRAVE & SIP — NEW ORDER*%0AName: ${encodeURIComponent(customer)}%0ATable: ${encodeURIComponent(table)}%0A%0A`;Object.values(cart).forEach(x=>msg+=`${encodeURIComponent(x.name)} x ${x.qty} = ${encodeURIComponent(money(x.price*x.qty))}%0A`);msg+=`%0A*TOTAL: ${encodeURIComponent(money(total()))}*`;const note=document.getElementById("note").value.trim();if(note)msg+=`%0ANote: ${encodeURIComponent(note)}`;window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`,"_blank")}
+render();updateCart();
+</script>
+</body>
+</html>
