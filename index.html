@@ -37,11 +37,15 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div id="cartItems"></div><div class="total"><span>Total</span><span id="modalTotal">₹0</span></div>
 <label for="customer">Your name</label><input id="customer" placeholder="Enter your name">
 <label for="table">Table number</label><input id="table" placeholder="e.g. 05">
+<label for="phone">Your WhatsApp number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number">
 <label for="note">Special instructions (optional)</label><textarea id="note" rows="2" placeholder="Less spicy, no onion..."></textarea>
-<button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint">Your WhatsApp app will open with the order message ready to send.</p>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive an order thank-you/confirmation message from Crave & Sip on WhatsApp.</label>
+<button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint" id="orderHint">Your order will open in WhatsApp. Automatic customer messages will work after the secure API setup is activated.</p>
 </div></div>
 <script>
 const WHATSAPP_NUMBER="919053352413";
+// Set this to your deployed secure backend URL after Cloud API setup. Never put API tokens here.
+const ORDER_API_URL="";
 const menuData=[
 ["Mocktails",[["Virgin Mint Mojito",110],["Blue Lagoon",120],["Watermelon Cooler",130],["Green Apple Fizz",140]]],
 ["Shakes",[["Classic Cold Coffee",120],["Oreo Crunch Shake",150],["Dark Chocolate Thick Shake",170],["KitKat Berry Shake",180]]],
@@ -73,13 +77,20 @@ function sendOrder(){
  if(!count()){alert("Your cart is empty.");return}
  const customer=document.getElementById("customer").value.trim();
  const table=document.getElementById("table").value.trim();
+ const phoneRaw=document.getElementById("phone").value.trim();
+ const phone=phoneRaw.replace(/[^0-9]/g,"").replace(/^0/,"");
  const note=document.getElementById("note").value.trim();
- if(!customer||!table){alert("Please enter your name and table number.");return}
+ const optedIn=document.getElementById("whatsappOptIn").checked;
+ if(!customer||!table||!phoneRaw){alert("Please enter your name, table number and WhatsApp number.");return}
+ const normalizedPhone=(phone.length===10?"91"+phone:phone);
+ if(normalizedPhone.length<11||normalizedPhone.length>15){alert("Please enter a valid WhatsApp number with country code if needed.");return}
  const orderItems=Object.values(cart).map(x=>x.qty+" "+x.name).join(", ");
  const parts=[
   "*CRAVE & SIP ORDER*",
   "Order: "+orderItems,
   "Name: "+customer,
+  "Customer WhatsApp: +"+normalizedPhone,
+  "WhatsApp updates consent: "+(optedIn?"Yes":"No"),
   "Table No: "+table,
   "Other suggestion: "+(note||"None"),
   "Total Bill: "+money(total())
@@ -87,6 +98,14 @@ function sendOrder(){
  const message=parts.join(" | ");
  const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
  window.open(url,"_blank");
+ if(ORDER_API_URL && optedIn){
+  fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer,phone:normalizedPhone,table,note,items:Object.values(cart).map(x=>({name:x.name,quantity:x.qty,price:x.price})),total:total(),consent:true})})
+   .then(r=>{if(!r.ok)throw new Error("API request failed");return r.json()})
+   .then(()=>{document.getElementById("orderHint").textContent="Order opened in WhatsApp. Thank-you message request submitted."})
+   .catch(()=>{document.getElementById("orderHint").textContent="Order opened in WhatsApp, but automatic confirmation could not be sent. Please contact the cafe."});
+ }else{
+  document.getElementById("orderHint").textContent=optedIn?"Order opened in WhatsApp. Automatic thank-you messaging is not activated yet.":"Order opened in WhatsApp. You did not opt in to WhatsApp updates.";
+ }
 }
 render();updateCart();
 </script>
