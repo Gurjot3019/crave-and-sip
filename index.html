@@ -84,18 +84,21 @@ function sendOrder(){
  if(!customer||!table||!phoneRaw){alert("Please enter your name, table number and WhatsApp number.");return}
  const normalizedPhone=(phone.length===10?"91"+phone:phone);
  if(normalizedPhone.length<11||normalizedPhone.length>15){alert("Please enter a valid WhatsApp number with country code if needed.");return}
- const orderItems=Object.values(cart).map(x=>x.qty+" "+x.name).join(", ");
+ const orderItems=Object.values(cart).map(x=>"• "+x.name+" × "+x.qty+" — "+money(x.price*x.qty)).join("\n");
  const parts=[
   "*CRAVE & SIP ORDER*",
-  "Order: "+orderItems,
-  "Name: "+customer,
-  "Customer WhatsApp: +"+normalizedPhone,
-  "WhatsApp updates consent: "+(optedIn?"Yes":"No"),
-  "Table No: "+table,
-  "Other suggestion: "+(note||"None"),
-  "Total Bill: "+money(total())
+  "",
+  "Customer Name: "+customer,
+  "Table Number: "+table,
+  "Customer Phone Number: +"+normalizedPhone,
+  "Other Suggestions: "+(note||"None"),
+  "",
+  "*ORDERED ITEMS*",
+  orderItems,
+  "",
+  "*TOTAL BILL: "+money(total())+"*"
  ];
- const message=parts.join(" | ");
+ const message=parts.join("\n");
  const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
  window.open(url,"_blank");
  if(ORDER_API_URL && optedIn){
