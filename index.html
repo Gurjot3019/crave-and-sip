@@ -14,9 +14,20 @@ header{position:sticky;top:0;z-index:5;background:var(--brown);color:white;paddi
 .tabs{display:flex;gap:8px;overflow:auto;padding:12px 14px;position:sticky;top:76px;background:var(--cream);z-index:4;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tab{white-space:nowrap;border:1px solid var(--line);border-radius:22px;padding:9px 14px;background:white;color:var(--brown);font-weight:700;font-size:13px;cursor:pointer}.tab.active{background:var(--gold);border-color:var(--gold)}
 main{max-width:850px;margin:auto;padding:8px 14px 115px}.section-title{font-size:20px;margin:16px 2px 12px}
-.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.item{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;min-height:130px;box-shadow:0 2px 8px #38231308}
-.item h3{font-size:14px;line-height:1.35;margin:0 0 7px}.item .desc{font-size:11px;color:var(--muted);line-height:1.4;flex:1}.item-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:6px}.price{font-weight:800;font-size:15px}.add{background:var(--brown);color:white;border:0;border-radius:8px;padding:8px 13px;font-weight:700;cursor:pointer}.qty{display:flex;align-items:center;gap:9px;font-weight:800}.qty button{width:27px;height:27px;border:0;border-radius:7px;background:var(--gold);font-size:17px;font-weight:bold;cursor:pointer}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.item{position:relative;overflow:hidden;background:#fff;border:1px solid #eee3d8;border-radius:18px;padding:0;display:flex;flex-direction:column;min-height:255px;box-shadow:0 7px 22px #3823130d;transition:transform .2s ease,box-shadow .2s ease}
+.item:active{transform:scale(.985)}
+.item-photo{width:100%;height:128px;object-fit:cover;display:block;background:#eee5dc}
+.item-content{padding:12px;display:flex;flex-direction:column;flex:1}
+.item h3{font-size:13px;line-height:1.35;margin:0 0 6px;font-weight:800;letter-spacing:-.15px}
+.item .desc{font-size:10px;color:var(--muted);line-height:1.45;flex:1}
+.item-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:6px}
+.price{font-weight:900;font-size:15px;color:#3a261b}
+.add{background:var(--brown);color:white;border:0;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer;box-shadow:0 3px 8px #2b1e1620}
+.add:hover{background:#493326}
+.section-title{font-size:21px;font-weight:900;letter-spacing:-.5px;margin:22px 2px 13px}
+@media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.item-photo{height:155px}.item{min-height:285px}.item-content{padding:14px}.item h3{font-size:14px}}
+@media(max-width:360px){.menu-grid{grid-template-columns:1fr}.item{min-height:0}.item-photo{height:165px}.brand{font-size:23px}}.qty{display:flex;align-items:center;gap:9px;font-weight:800}.qty button{width:27px;height:27px;border:0;border-radius:7px;background:var(--gold);font-size:17px;font-weight:bold;cursor:pointer}
 .cartbar{position:fixed;bottom:0;left:0;right:0;background:var(--brown);color:white;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;z-index:6;box-shadow:0 -4px 15px #0002}.cartbar small{display:block;color:#e8d8c9;font-size:11px;margin-top:3px}.cartbar button{background:var(--gold);border:0;border-radius:9px;padding:12px 17px;font-weight:900;color:var(--brown);cursor:pointer}
 .overlay{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:flex-end;justify-content:center}.overlay.show{display:flex}.modal{background:var(--cream);width:100%;max-width:600px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal h2{margin:0 0 14px}.close{border:0;background:#eee1d5;border-radius:50%;width:32px;height:32px;font-size:20px;cursor:pointer}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.cart-row strong{white-space:nowrap}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;padding:15px 0}
 input,textarea{width:100%;padding:12px;border:1px solid #d9cabc;border-radius:9px;margin:6px 0 12px;font:inherit;background:white}label{font-size:12px;font-weight:700}.send{width:100%;background:#168b4b;color:white;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:10px}
@@ -58,13 +69,25 @@ const menuData=[
 ["Garlic Bread",[["Classic Garlic Bread (4 pcs)",90],["Cheese Garlic Bread (4 pcs)",110],["Corn & Jalapeno Garlic Bread",125]]],
 ["Sandwiches",[["Veg Coleslaw Grill Sandwich",90],["Corn & Cheese Grill Sandwich",110],["Tandoori Paneer Grill Sandwich",140]]]
 ];
+const categoryPhotos={
+ "Mocktails":"https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=900&q=85",
+ "Shakes":"https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&q=85",
+ "Regular Drinks":"https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=900&q=85",
+ "Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=85",
+ "Burgers":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85",
+ "Pasta":"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=85",
+ "Sides":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85",
+ "Nachos":"https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=900&q=85",
+ "Garlic Bread":"https://images.unsplash.com/photo-1573140401552-3fab0b24306f?auto=format&fit=crop&w=900&q=85",
+ "Sandwiches":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=85"
+};
 const cart={};
 const money=n=>"₹"+n;
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
 function render(){
  const tabs=document.getElementById("tabs"),menu=document.getElementById("menu");
  tabs.innerHTML=menuData.map(([cat],i)=>`<button class="tab ${i===0?"active":""}" onclick="showCategory('${slug(cat)}',this)">${cat}</button>`).join("");
- menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);return `<article class="item"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></article>`}).join("")}</div></section>`).join("");
+ menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);const photo=categoryPhotos[cat];return `<article class="item"><img class="item-photo" src="${photo}" alt="${name}" loading="lazy"><div class="item-content"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></div></article>`}).join("")}</div></section>`).join("");
 }
 function showCategory(id,btn){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
 function changeQty(id,price,name,delta){const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
