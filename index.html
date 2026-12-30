@@ -69,17 +69,42 @@ const menuData=[
 ["Garlic Bread",[["Classic Garlic Bread (4 pcs)",90],["Cheese Garlic Bread (4 pcs)",110],["Corn & Jalapeno Garlic Bread",125]]],
 ["Sandwiches",[["Veg Coleslaw Grill Sandwich",90],["Corn & Cheese Grill Sandwich",110],["Tandoori Paneer Grill Sandwich",140]]]
 ];
-const categoryPhotos={
- "Mocktails":"https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=900&q=85",
- "Shakes":"https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&q=85",
- "Regular Drinks":"https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=900&q=85",
- "Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=85",
- "Burgers":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85",
- "Pasta":"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=85",
- "Sides":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85",
- "Nachos":"https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=900&q=85",
- "Garlic Bread":"https://images.unsplash.com/photo-1573140401552-3fab0b24306f?auto=format&fit=crop&w=900&q=85",
- "Sandwiches":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=85"
+const itemPhotos={
+ "Virgin Mint Mojito":"https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=900&q=85",
+ "Blue Lagoon":"https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=85",
+ "Watermelon Cooler":"https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=900&q=85",
+ "Green Apple Fizz":"https://images.unsplash.com/photo-1536935338788846bb9981813?auto=format&fit=crop&w=900&q=85",
+ "Classic Cold Coffee":"https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=85",
+ "Oreo Crunch Shake":"https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&q=85",
+ "Dark Chocolate Thick Shake":"https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=900&q=85",
+ "KitKat Berry Shake":"https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=85",
+ "Fresh Lime Soda":"https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=900&q=85&sat=-20",
+ "Lemon Iced Tea":"https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=85",
+ "Peach Iced Tea":"https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=85",
+ "Soft Drink (Can)":"https://images.unsplash.com/photo-1581636625402-29b2a704ef13?auto=format&fit=crop&w=900&q=85",
+ "Classic Margherita (8 inch)":"https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=85",
+ "Sweet Corn & Cheese Pizza":"https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=900&q=85",
+ "Farmhouse Veggie Pizza":"https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=900&q=85",
+ "Paneer Tikka Pizza":"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=85",
+ "Crispy Aloo Tikki Burger":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85",
+ "Veggie Delight Burger":"https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=85",
+ "Cheese Melt Veg Burger":"https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=900&q=85",
+ "Spicy Tandoori Burger":"https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&w=900&q=85",
+ "Red Sauce Arrabbiata Pasta":"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=85",
+ "White Sauce Alfredo Pasta":"https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=85",
+ "Pink Sauce Mix Pasta":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85",
+ "Salted French Fries":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85",
+ "Peri-Peri Masala Fries":"https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?auto=format&fit=crop&w=900&q=85",
+ "Veg Cheese Nuggets (6 pcs)":"https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=900&q=85",
+ "Cheesy Peri-Peri Fries":"https://images.unsplash.com/photo-1518013431117-eb1465fa5752?auto=format&fit=crop&w=900&q=85",
+ "Classic Salsa Nachos":"https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=900&q=85",
+ "Loaded Cheese Nachos":"https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=900&q=85&sat=30",
+ "Classic Garlic Bread (4 pcs)":"https://images.unsplash.com/photo-1573140401552-3fab0b24306f?auto=format&fit=crop&w=900&q=85",
+ "Cheese Garlic Bread (4 pcs)":"https://images.unsplash.com/photo-1619531040576-f9416740661b?auto=format&fit=crop&w=900&q=85",
+ "Corn & Jalapeno Garlic Bread":"https://images.unsplash.com/photo-1619531040576-f9416740661b?auto=format&fit=crop&w=900&q=85&sat=25",
+ "Veg Coleslaw Grill Sandwich":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=85",
+ "Corn & Cheese Grill Sandwich":"https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=900&q=85",
+ "Tandoori Paneer Grill Sandwich":"https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=900&q=85"
 };
 const cart={};
 const money=n=>"₹"+n;
@@ -87,7 +112,7 @@ function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
 function render(){
  const tabs=document.getElementById("tabs"),menu=document.getElementById("menu");
  tabs.innerHTML=menuData.map(([cat],i)=>`<button class="tab ${i===0?"active":""}" onclick="showCategory('${slug(cat)}',this)">${cat}</button>`).join("");
- menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);const photo=categoryPhotos[cat];return `<article class="item"><img class="item-photo" src="${photo}" alt="${name}" loading="lazy"><div class="item-content"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></div></article>`}).join("")}</div></section>`).join("");
+ menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);const photo=itemPhotos[name]||'';return `<article class="item"><img class="item-photo" src="${photo}" alt="${name}" loading="lazy"><div class="item-content"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></div></article>`}).join("")}</div></section>`).join("");
 }
 function showCategory(id,btn){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
 function changeQty(id,price,name,delta){const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
