@@ -43,7 +43,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center}.modal{border-radius:18px}.tabs{justify-content:center;top:76px}}
 @media(max-width:360px){.menu-grid{grid-template-columns:1fr}.brand{font-size:23px}}
-</style>
+.sold-out{opacity:.72}.sold-out .item-photo{filter:grayscale(.65)}.sold-out-label{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#fbe5e5;color:#a32929;font-size:11px;font-weight:900}.add:disabled{background:#999;cursor:not-allowed}</style>
 </head>
 <body>
 <header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p></header>
@@ -129,15 +129,17 @@ const itemPhotos={
  "Tandoori Paneer Grill Sandwich":"https://relishfood.in/wp-content/uploads/2025/05/tandoori-paneer.webp"
 };
 const cart={};
+const soldOutItems = new Set([]); // Add exact sold-out item names here.
 const money=n=>"₹"+n;
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
 function render(){
  const tabs=document.getElementById("tabs"),menu=document.getElementById("menu");
  tabs.innerHTML=menuData.map(([cat],i)=>`<button class="tab ${i===0?"active":""}" onclick="showCategory('${slug(cat)}',this)">${cat}</button>`).join("");
  menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);const photo=itemPhotos[name]||'';return `<article class="item"><img class="item-photo" src="${photo}" alt="${name}" loading="lazy"><div class="item-content"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><button class="customize-btn" onclick="customizeItem(&quot;${id}&quot;,&quot;${name}&quot;)">CUSTOMIZE ✨</button><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></div></article>`}).join("")}</div></section>`).join("");
+ menu.querySelectorAll(".item").forEach(card=>{const name=card.querySelector("h3")?.textContent;if(soldOutItems.has(name)){card.classList.add("sold-out");const c=card.querySelector(".customize-btn");if(c)c.remove();const a=card.querySelector(".add");if(a){a.textContent="SOLD OUT";a.disabled=true;}const badge=document.createElement("span");badge.className="sold-out-label";badge.textContent="SOLD OUT";card.querySelector(".item-content").insertBefore(badge,card.querySelector(".item-bottom"));}});
 }
 function showCategory(id,btn){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
-function changeQty(id,price,name,delta){const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next,customization:cart[id]?.customization||""};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
+function changeQty(id,price,name,delta){if(soldOutItems.has(name)){alert('This item is sold out.');return}const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next,customization:cart[id]?.customization||""};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
 function customizeItem(id,name){if(!cart[id]){alert("Please add this item to your cart first.");return}const value=prompt("Customize "+name+" (e.g. less spicy, no onion, extra cheese):",cart[id].customization||"");if(value===null)return;cart[id].customization=value.trim();openCart()}
 function total(){return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0)}
 function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
