@@ -107,7 +107,8 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive WhatsApp order updates from Crave & Sip when available.</label>
 <button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint" id="orderHint">Your order will open in WhatsApp. Automatic customer messages will work after the secure API setup is activated.</p>
 </div></div>
-<div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><div class="owner-orders-head"><h3>Recent Orders</h3><button type="button" onclick="loadOwnerOrders()">↻ Refresh orders</button></div><p class="owner-sub">Review incoming orders and update their preparation status.</p><div id="ownerOrdersList" class="owner-list"></div>
+<div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><div class="owner-orders-head"><h3>Live Table Status</h3><button type="button" onclick="loadOwnerTableStatus()">↻ Refresh tables</button></div><p class="owner-sub">See which tables are occupied and which are free. A table becomes available automatically when its order is marked SERVED or CANCELLED.</p><div id="ownerTableStats" class="owner-sub">Loading table status...</div><div id="ownerTableList" class="owner-list"></div>
+<div class="owner-orders-head"><h3>Recent Orders</h3><button type="button" onclick="loadOwnerOrders()">↻ Refresh orders</button></div><p class="owner-sub">Review incoming orders and update their preparation status.</p><div id="ownerOrdersList" class="owner-list"></div>
 <div class="owner-orders-head"><h3>Customer Reviews</h3><button type="button" onclick="loadOwnerReviews()">↻ Refresh reviews</button></div>
 <p class="owner-sub">Approve reviews to show them publicly, or hide them.</p>
 <div id="ownerReviewsList" class="owner-list"></div>
@@ -334,7 +335,7 @@ async function ownerLogin(){
   const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
   const isAdmin=await check.json();
   if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
-  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerTableStatus();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
  }catch(error){message.textContent=error.message;}
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
@@ -351,6 +352,23 @@ async function loadOwnerMenu(){
   document.getElementById("ownerMessage").textContent="Menu loaded successfully.";
   filterOwnerMenu();
  }catch(error){list.textContent="Could not load menu items.";document.getElementById("ownerMessage").textContent=error.message;}
+}
+async function loadOwnerTableStatus(){
+ const list=document.getElementById("ownerTableList");
+ const stats=document.getElementById("ownerTableStats");
+ if(!list||!ownerAccessToken)return;
+ list.textContent="Loading table status...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/cafe_tables?select=table_number,status,active&order=table_number.asc",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+  const rows=await response.json();
+  if(!response.ok)throw new Error(rows.message||"Could not load table status.");
+  const active=rows.filter(function(t){return t.active;});
+  const free=active.filter(function(t){return t.status==="available";}).length;
+  const occupied=active.filter(function(t){return t.status==="occupied";}).length;
+  stats.textContent="Free: "+free+"  •  Occupied: "+occupied+"  •  Total active: "+active.length;
+  if(!rows.length){list.textContent="No tables found.";return;}
+  list.innerHTML=rows.map(function(t){const isFree=t.status==="available";return '<div class="owner-item"><div><strong>Table '+escapeHtml(t.table_number)+'</strong><small>'+(t.active?"Active":"Inactive")+'</small></div><span class="owner-toggle '+(isFree?"on":"off")+'">'+(isFree?"AVAILABLE":"OCCUPIED")+'</span></div>';}).join("");
+ }catch(error){list.textContent="Could not load table status: "+error.message;stats.textContent="Table status unavailable.";}
 }
 async function loadOwnerOrders(){
  const list=document.getElementById("ownerOrdersList");
@@ -393,6 +411,7 @@ async function saveOrderStatus(button){
   if(!response.ok||!Array.isArray(rows)||!rows.length)throw new Error(rows.message||"Could not update order status. Check orders table permissions.");
   document.getElementById("ownerMessage").textContent="Order "+(rows[0].tracking_code||"") +" updated to "+status.replace(/_/g," ")+".";
   await loadOwnerOrders();
+  await loadOwnerTableStatus();
  }catch(error){document.getElementById("ownerMessage").textContent=error.message;}
  finally{button.disabled=false;button.textContent="SAVE STATUS";}
 }
