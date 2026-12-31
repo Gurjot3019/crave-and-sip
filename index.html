@@ -187,7 +187,7 @@ async async function trackOrder(){
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-function sendOrder(){
+async function sendOrder(){
  if(!count()){alert("Your cart is empty.");return}
  const customer=document.getElementById("customer").value.trim();
  const table=document.getElementById("table").value.trim();
