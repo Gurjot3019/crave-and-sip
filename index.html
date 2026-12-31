@@ -312,7 +312,7 @@ async function trackOrder(){
   const rawStatus=String(data.status||"received").toLowerCase();
   const status=rawStatus.replace(/_/g," ");
   const items=Array.isArray(data.items)?data.items:[];
-  const stages=["received","accepted","preparing","ready","served"];
+  const stages=["received","accepted","preparing","ready","served","customer_left"];
   const cancelled=rawStatus==="cancelled";
   const currentStage=stages.indexOf(rawStatus);
   const progress=cancelled?"":stages.map(function(stage,index){const complete=index<=currentStage;return "<div class='track-step "+(complete?"done":"")+(index===currentStage?" current":"")+"'><span>"+(complete?"✓":(index+1))+"</span><small>"+stage.charAt(0).toUpperCase()+stage.slice(1)+"</small></div>";}).join("");
@@ -402,7 +402,7 @@ async function loadOwnerSalesSummary(){
   const active=rows.filter(function(order){return order.status!=="cancelled";});
   const value=active.reduce(function(sum,order){return sum+(Number(order.subtotal)||0);},0);
   const served=active.filter(function(order){return order.status==="served";}).length;
-  const pending=active.filter(function(order){return !["served","cancelled"].includes(order.status);}).length;
+  const pending=active.filter(function(order){return !["customer_left","cancelled"].includes(order.status);}).length;
   const paid=active.filter(function(order){return order.payment_status==="paid";}).length;
   panel.innerHTML='<div class="owner-item"><div><strong>Orders today</strong><small>All statuses, including cancelled</small></div><strong>'+rows.length+'</strong></div>'+
    '<div class="owner-item"><div><strong>Today\'s order value</strong><small>Excludes cancelled orders</small></div><strong>'+money(value)+'</strong></div>'+
@@ -459,7 +459,7 @@ async function loadOwnerOrders(){
   const orders=await response.json();
   if(!response.ok)throw new Error(orders.message||"Could not load orders. Check orders table permissions.");
   if(!orders.length){list.textContent="No orders received yet.";return;}
-  const statuses=["received","accepted","preparing","ready","served","cancelled"];
+  const statuses=["received","accepted","preparing","ready","served","customer_left","cancelled"];
   let itemMap={};
   try{
    const ids=orders.map(function(order){return order.id;}).filter(Boolean);
