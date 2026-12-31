@@ -761,6 +761,7 @@ async function sendOrder(){
    "*CRAVE & SIP ORDER*",
    "",
    "Order Tracking Code: "+result.tracking_code,
+   "Track your order: "+window.location.origin+window.location.pathname+"?track="+encodeURIComponent(result.tracking_code),
    "Customer Name: "+customer,
    "Table Number: "+table,
    "Customer Phone Number: +"+normalizedPhone,
@@ -802,6 +803,8 @@ setInterval(function(){
 },15000);
 const qrTable=new URLSearchParams(window.location.search).get("table");
 if(qrTable){const notice=document.getElementById("tableNotice");notice.textContent="QR opened for Table "+qrTable+". Please select it if it is still available.";notice.style.display="block";loadAvailableTables(qrTable);}
+const sharedTrackingCode=new URLSearchParams(window.location.search).get("track");
+if(sharedTrackingCode){document.getElementById("trackingCode").value=sharedTrackingCode;document.getElementById("trackingPhone").focus();document.querySelector(".tracking").scrollIntoView({behavior:"smooth",block:"center"});}
 </script>
 </body>
 </html>
