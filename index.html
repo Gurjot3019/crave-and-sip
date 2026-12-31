@@ -53,10 +53,10 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 .review-list{display:grid;gap:10px;margin-top:14px}.review-entry{border:1px solid var(--line);background:#fffaf5;border-radius:11px;padding:12px}
 .review-entry strong{font-size:13px}.review-stars{color:#d99400;letter-spacing:2px}.review-entry p{margin:6px 0 0;font-size:12px;color:var(--brown)}
 .owner-review-actions{display:flex;gap:7px;margin-top:9px}.owner-review-actions button{border:0;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:900;cursor:pointer}.review-approve{background:#e2f5e9;color:#176b38}.review-hide{background:#fbe5e5;color:#a32929}
-</style>
+.brand-lockup{display:flex;align-items:center;justify-content:center;gap:13px;max-width:520px;margin:0 auto}.brand-logo{width:72px;height:72px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 3px 8px #0005)}.brand-lockup>div:nth-child(2){text-align:left}.brand-flourish{font-size:35px;color:var(--gold);margin-left:2px}.brand-lockup p{margin-top:5px}@media(max-width:420px){.brand-lockup{gap:8px}.brand-logo{width:58px;height:58px}.brand{font-size:23px}.brand-flourish{font-size:26px}}</style>
 </head>
 <body>
-<header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p><button class="owner-open" onclick="openOwnerPanel()">OWNER PANEL</button></header>
+<header><div class="brand-lockup"><img class="brand-logo" src="assets/crave-sip-logo.svg" alt="Crave & Sip café logo"><div><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p></div><span class="brand-flourish" aria-hidden="true">☕</span></div><button class="owner-open" onclick="openOwnerPanel()">OWNER PANEL</button></header>
 <section class="hero"><h1>Good Food. Great Moments.</h1><p>Explore our menu and send your order directly to WhatsApp.</p><p id="tableNotice" style="display:none;margin-top:9px;font-weight:800;color:#8a5a16"></p></section>
 <section id="publicOffers" class="reviews-section" style="margin-top:16px;display:none"><div class="reviews-card"><h2>🔥 Special Offers & Combos</h2><p>Enjoy these limited-time deals at Crave & Sip.</p><div id="publicOffersList" class="review-list"></div></div></section>
 
