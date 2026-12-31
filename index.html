@@ -43,7 +43,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center}.modal{border-radius:18px}.tabs{justify-content:center;top:76px}}
 @media(max-width:360px){.menu-grid{grid-template-columns:1fr}.brand{font-size:23px}}
-.sold-out{opacity:.72}.sold-out .item-photo{filter:grayscale(.65)}.sold-out-label{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#fbe5e5;color:#a32929;font-size:11px;font-weight:900}.add:disabled{background:#999;cursor:not-allowed}.owner-open{margin-top:9px;border:1px solid #d8b76b;background:transparent;color:#f4b41a;border-radius:20px;padding:6px 12px;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer}.owner-overlay{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center;padding:14px}.owner-overlay.show{display:flex}.owner-box{background:var(--cream);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005}.owner-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.owner-title h2{margin:0;font-size:20px}.owner-sub{font-size:12px;color:var(--muted);line-height:1.5}.owner-action{width:100%;border:0;border-radius:9px;background:var(--brown);color:#fff;padding:12px;font-weight:900;cursor:pointer}.owner-list{display:grid;gap:9px;margin-top:14px}.owner-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border:1px solid var(--line);border-radius:11px;padding:11px}.owner-item strong{font-size:12px}.owner-item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.owner-toggle{border:0;border-radius:18px;padding:8px 11px;font-size:10px;font-weight:900;white-space:nowrap;cursor:pointer}.owner-toggle.on{background:#e2f5e9;color:#176b38}.owner-toggle.off{background:#fbe5e5;color:#a32929}.owner-message{font-size:12px;line-height:1.5;margin-top:10px;color:var(--muted)}.owner-logout{background:#eee1d5;color:var(--brown);margin-top:12px}</style>
+.sold-out{opacity:.72}.sold-out .item-photo{filter:grayscale(.65)}.sold-out-label{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#fbe5e5;color:#a32929;font-size:11px;font-weight:900}.add:disabled{background:#999;cursor:not-allowed}.owner-open{margin-top:9px;border:1px solid #d8b76b;background:transparent;color:#f4b41a;border-radius:20px;padding:6px 12px;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer}.owner-overlay{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center;padding:14px}.owner-overlay.show{display:flex}.owner-box{background:var(--cream);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005}.owner-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.owner-title h2{margin:0;font-size:20px}.owner-sub{font-size:12px;color:var(--muted);line-height:1.5}.owner-action{width:100%;border:0;border-radius:9px;background:var(--brown);color:#fff;padding:12px;font-weight:900;cursor:pointer}.owner-list{display:grid;gap:9px;margin-top:14px}.owner-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border:1px solid var(--line);border-radius:11px;padding:11px}.owner-item strong{font-size:12px}.owner-item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.owner-toggle{border:0;border-radius:18px;padding:8px 11px;font-size:10px;font-weight:900;white-space:nowrap;cursor:pointer}.owner-toggle.on{background:#e2f5e9;color:#176b38}.owner-toggle.off{background:#fbe5e5;color:#a32929}.owner-message{font-size:12px;line-height:1.5;margin-top:10px;color:var(--muted)}.owner-orders-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:22px}.owner-orders-head h3{font-size:16px;margin:0}.owner-orders-head button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800;color:var(--brown)}.owner-order{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.owner-order-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.owner-order strong{font-size:12px}.owner-order small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.owner-order-meta{font-size:11px;line-height:1.5;margin:9px 0;color:var(--muted)}.owner-order-actions{display:flex;gap:8px;align-items:center}.owner-order-actions select{flex:1;margin:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:11px}.owner-order-actions button{border:0;border-radius:8px;background:var(--brown);color:#fff;padding:9px 11px;font-size:10px;font-weight:900}.owner-logout{background:#eee1d5;color:var(--brown);margin-top:12px}</style>
 </head>
 <body>
 <header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p><button class="owner-open" onclick="openOwnerPanel()">OWNER PANEL</button></header>
@@ -74,7 +74,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive WhatsApp order updates from Crave & Sip when available.</label>
 <button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint" id="orderHint">Your order will open in WhatsApp. Automatic customer messages will work after the secure API setup is activated.</p>
 </div></div>
-<div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
+<div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><div class="owner-orders-head"><h3>Recent Orders</h3><button type="button" onclick="loadOwnerOrders()">↻ Refresh orders</button></div><p class="owner-sub">Review incoming orders and update their preparation status.</p><div id="ownerOrdersList" class="owner-list"></div><button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
 <script>
 const WHATSAPP_NUMBER="919053352413";
 // Supabase public browser configuration. Publishable keys are designed for client-side use.
@@ -207,7 +207,7 @@ async function ownerLogin(){
   const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
   const isAdmin=await check.json();
   if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
-  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerOrders();
  }catch(error){message.textContent=error.message;}
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
@@ -224,6 +224,37 @@ async function loadOwnerMenu(){
   document.getElementById("ownerMessage").textContent="Menu loaded successfully.";
   filterOwnerMenu();
  }catch(error){list.textContent="Could not load menu items.";document.getElementById("ownerMessage").textContent=error.message;}
+}
+async function loadOwnerOrders(){
+ const list=document.getElementById("ownerOrdersList");
+ list.innerHTML="Loading recent orders...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/orders?select=id,tracking_code,customer_name,customer_phone,table_number,status,subtotal,created_at&order=created_at.desc&limit=30",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+  const orders=await response.json();
+  if(!response.ok)throw new Error(orders.message||"Could not load orders. Check orders table permissions.");
+  if(!orders.length){list.textContent="No orders received yet.";return;}
+  const statuses=["received","accepted","preparing","ready","served","cancelled"];
+  list.innerHTML=orders.map(function(order){
+   const current=statuses.includes(order.status)?order.status:"received";
+   const stamp=order.created_at?new Date(order.created_at).toLocaleString():"";
+   return '<div class="owner-order"><div class="owner-order-top"><div><strong>'+escapeHtml(order.tracking_code||"Order")+'</strong><small>'+escapeHtml(order.customer_name||"Customer")+' • Table '+escapeHtml(order.table_number||"—")+'</small></div><span class="track-status">'+escapeHtml(current.replace(/_/g," "))+'</span></div><div class="owner-order-meta">Phone: '+escapeHtml(order.customer_phone||"—")+'<br>Total: '+money(Number(order.subtotal)||0)+'<br>'+escapeHtml(stamp)+'</div><div class="owner-order-actions"><select aria-label="Order status" id="order-status-'+escapeHtml(order.id)+'">'+statuses.map(function(s){return '<option value="'+s+'" '+(s===current?"selected":"")+'>'+s.replace(/_/g," ")+'</option>';}).join("")+'</select><button type="button" data-order-id="'+escapeHtml(order.id)+'" onclick="saveOrderStatus(this)">SAVE STATUS</button></div></div>';
+  }).join("");
+ }catch(error){list.textContent="Could not load recent orders.";document.getElementById("ownerMessage").textContent=error.message;}
+}
+async function saveOrderStatus(button){
+ const id=button.dataset.orderId;
+ const select=document.getElementById("order-status-"+id);
+ const status=select?.value;
+ if(!status)return;
+ button.disabled=true;button.textContent="SAVING...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/orders?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken,"Prefer":"return=representation"},body:JSON.stringify({status:status,updated_at:new Date().toISOString()})});
+  const rows=await response.json();
+  if(!response.ok||!Array.isArray(rows)||!rows.length)throw new Error(rows.message||"Could not update order status. Check orders table permissions.");
+  document.getElementById("ownerMessage").textContent="Order "+(rows[0].tracking_code||"") +" updated to "+status.replace(/_/g," ")+".";
+  await loadOwnerOrders();
+ }catch(error){document.getElementById("ownerMessage").textContent=error.message;}
+ finally{button.disabled=false;button.textContent="SAVE STATUS";}
 }
 function filterOwnerMenu(){
  const query=(document.getElementById("ownerSearch")?.value||"").trim().toLowerCase();
@@ -254,7 +285,7 @@ async function refreshMenuAvailability(){
   });
  }catch(error){console.error("Availability refresh failed",error);}
 }
-function ownerLogout(){ownerAccessToken=null;document.getElementById("ownerLogin").style.display="block";document.getElementById("ownerDashboard").style.display="none";document.getElementById("ownerPassword").value="";document.getElementById("ownerMessage").textContent="You are logged out.";}
+function ownerLogout(){ownerAccessToken=null;document.getElementById("ownerOrdersList").innerHTML="";document.getElementById("ownerLogin").style.display="block";document.getElementById("ownerDashboard").style.display="none";document.getElementById("ownerPassword").value="";document.getElementById("ownerMessage").textContent="You are logged out.";}
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
