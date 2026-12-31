@@ -97,7 +97,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div class="cartbar"><div><strong id="cartCount">0 items</strong><small id="cartTotal">Total: ₹0</small></div><button onclick="openCart()">VIEW CART →</button></div>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><div class="modal">
 <div class="modal-head"><h2>Your Order</h2><button class="close" onclick="closeCart()">×</button></div>
-<div id="cartItems"></div><div class="total"><span>Total</span><span id="modalTotal">₹0</span></div>
+<div id="cartItems"></div><label for="cartOfferSelect" style="display:block;margin:14px 0 5px;font-weight:700">Apply an offer (optional)</label><select id="cartOfferSelect" onchange="updateCartTotals()" style="width:100%;padding:11px;border:1px solid #d9cabc;border-radius:9px;background:white"><option value="">No offer selected</option></select><div style="display:flex;justify-content:space-between;margin-top:12px"><span>Subtotal</span><strong id="modalSubtotal">₹0</strong></div><div style="display:flex;justify-content:space-between;margin-top:6px;color:#16804a"><span>Offer discount</span><strong id="modalDiscount">−₹0</strong></div><div class="total"><span>Total</span><span id="modalTotal">₹0</span></div>
 <label for="customer">Your name</label><input id="customer" placeholder="Enter your name">
 <label for="table">Table number</label><input id="table" placeholder="e.g. 05">
 <label for="phone">Your WhatsApp number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number">
@@ -198,8 +198,12 @@ function changeQty(id,price,name,delta){if(soldOutItems.has(name)){alert('This i
 function customizeItem(id,name){if(!cart[id]){alert("Please add this item to your cart first.");return}const value=prompt("Customize "+name+" (e.g. less spicy, no onion, extra cheese):",cart[id].customization||"");if(value===null)return;cart[id].customization=value.trim();openCart()}
 function total(){return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0)}
 function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
-function updateCart(){document.getElementById("cartCount").textContent=count()+" items";document.getElementById("cartTotal").textContent="Total: "+money(total())}
-function openCart(){if(!count()){alert("Please add an item to your cart first.");return}document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");document.getElementById("modalTotal").textContent=money(total());document.getElementById("overlay").classList.add("show")}
+function selectedOffer(){const id=document.getElementById("cartOfferSelect")?.value;return publicOffers.find(o=>o.id===id)||null}
+function offerDiscount(){const offer=selectedOffer();if(!offer)return 0;const value=Number(offer.discount_value)||0;const raw=offer.discount_type==="percentage"?total()*value/100:value;return Math.min(total(),Math.max(0,raw))}
+function discountedTotal(){return Math.max(0,total()-offerDiscount())}
+function updateCartTotals(){const subtotal=total(),discount=offerDiscount();const sub=document.getElementById("modalSubtotal"),disc=document.getElementById("modalDiscount"),grand=document.getElementById("modalTotal");if(sub)sub.textContent=money(subtotal);if(disc)disc.textContent="−"+money(discount);if(grand)grand.textContent=money(discountedTotal());document.getElementById("cartTotal").textContent="Total: "+money(discountedTotal())}
+function updateCart(){document.getElementById("cartCount").textContent=count()+" items";updateCartTotals()}
+function openCart(){if(!count()){alert("Please add an item to your cart first.");return}document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");const select=document.getElementById("cartOfferSelect");const previous=select.value;select.innerHTML='<option value="">No offer selected</option>'+publicOffers.map(o=>'<option value="'+escapeHtml(o.id)+'">'+escapeHtml(o.title)+" — "+escapeHtml(formatOfferDiscount(o))+'</option>').join("");if(publicOffers.some(o=>o.id===previous))select.value=previous;updateCartTotals();document.getElementById("overlay").classList.add("show")}
 function closeCart(){document.getElementById("overlay").classList.remove("show")}
 async function trackOrder(){
  const code=document.getElementById("trackingCode").value.trim();
@@ -417,20 +421,20 @@ async function toggleCafeOffer(button){
   await loadOwnerOffers();await loadPublicOffers();
  }catch(error){document.getElementById("ownerMessage").textContent=error.message;button.disabled=false;}
 }
+let publicOffers=[];
 async function loadPublicOffers(){
  const section=document.getElementById("publicOffers");
  const list=document.getElementById("publicOffersList");
  if(!section||!list)return;
  try{
   const now=new Date().toISOString();
-  const response=await fetch(SUPABASE_URL+"/rest/v1/offers?select=title,description,discount_type,discount_value,starts_at,ends_at&active=eq.true&and=(or(starts_at.is.null,starts_at.lte."+now+"),or(ends_at.is.null,ends_at.gte."+now+"))&order=created_at.desc",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
+  const response=await fetch(SUPABASE_URL+"/rest/v1/offers?select=id,title,description,discount_type,discount_value,starts_at,ends_at&active=eq.true&and=(or(starts_at.is.null,starts_at.lte."+now+"),or(ends_at.is.null,ends_at.gte."+now+"))&order=created_at.desc",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
   const rows=await response.json();
   if(!response.ok)throw new Error(rows.message||"Could not load offers.");
-  if(!rows.length){section.style.display="none";return;}
+  publicOffers=Array.isArray(rows)?rows:[];
+  if(!publicOffers.length){section.style.display="none";return;}
   section.style.display="block";
-  list.innerHTML=rows.map(function(offer){
-   return '<article class="review-entry"><strong>'+escapeHtml(offer.title)+'</strong><div class="review-stars">'+escapeHtml(formatOfferDiscount(offer))+'</div><p>'+escapeHtml(offer.description)+'</p></article>';
-  }).join("");
+  list.innerHTML=publicOffers.map(function(offer){return '<article class="review-entry"><strong>'+escapeHtml(offer.title)+'</strong><div class="review-stars">'+escapeHtml(formatOfferDiscount(offer))+'</div><p>'+escapeHtml(offer.description)+'</p></article>';}).join("");
  }catch(error){section.style.display="none";console.warn("Offers unavailable",error);}
 }
 async function loadOwnerLoyalty(){
@@ -545,7 +549,7 @@ async function sendOrder(){
   table_number:table,
   payment_method:"pay_at_cafe",
   consent_whatsapp:optedIn,
-  subtotal:total(),
+  subtotal:discountedTotal(),
   items
  };
 
@@ -581,7 +585,9 @@ async function sendOrder(){
    "*ORDERED ITEMS*",
    orderItems,
    "",
-   "*TOTAL BILL: "+money(total())+"*",
+   "Subtotal: "+money(total()),
+   "Offer Discount: -"+money(offerDiscount()),
+   "*TOTAL BILL: "+money(discountedTotal())+"*",
    ""
   ];
   const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(parts.join("\n"));
