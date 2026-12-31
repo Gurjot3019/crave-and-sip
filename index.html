@@ -47,7 +47,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 </head>
 <body>
 <header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p></header>
-<section class="hero"><h1>Good Food. Great Moments.</h1><p>Explore our menu and send your order directly to WhatsApp.</p></section>
+<section class="hero"><h1>Good Food. Great Moments.</h1><p>Explore our menu and send your order directly to WhatsApp.</p><p id="tableNotice" style="display:none;margin-top:9px;font-weight:800;color:#8a5a16"></p></section>
 <nav class="tabs" id="tabs"></nav>
 <section class="tracking">
  <div class="tracking-card">
@@ -267,6 +267,8 @@ async function sendOrder(){
  }
 }
 render();updateCart();
+const qrTable=new URLSearchParams(window.location.search).get("table");
+if(qrTable){const tableInput=document.getElementById("table");tableInput.value=qrTable;tableInput.readOnly=true;tableInput.style.background="#f4eee7";const notice=document.getElementById("tableNotice");notice.textContent="You are ordering for Table "+qrTable;notice.style.display="block";}
 </script>
 </body>
 </html>
