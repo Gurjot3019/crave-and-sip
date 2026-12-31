@@ -143,7 +143,7 @@ function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
 function updateCart(){document.getElementById("cartCount").textContent=count()+" items";document.getElementById("cartTotal").textContent="Total: "+money(total())}
 function openCart(){if(!count()){alert("Please add an item to your cart first.");return}document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");document.getElementById("modalTotal").textContent=money(total());document.getElementById("overlay").classList.add("show")}
 function closeCart(){document.getElementById("overlay").classList.remove("show")}
-async async function trackOrder(){
+async function trackOrder(){
  const code=document.getElementById("trackingCode").value.trim();
  const rawPhone=document.getElementById("trackingPhone").value.trim();
  const digits=rawPhone.replace(/[^0-9]/g,"").replace(/^0/,"");
