@@ -114,6 +114,10 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div id="ownerLoyaltyStats" class="owner-sub">Loading loyalty accounts...</div>
 <input id="ownerLoyaltySearch" type="search" placeholder="Search customer name or phone..." oninput="filterOwnerLoyalty()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px">
 <div id="ownerLoyaltyList" class="owner-list"></div>
+<div class="owner-orders-head"><h3>Table QR Codes</h3></div>
+<p class="owner-sub">Generate a QR code for each café table. Customers can scan it to open the menu with their table number filled in automatically.</p>
+<div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0"><input id="qrTableNumber" inputmode="numeric" maxlength="8" placeholder="Enter table number (e.g. 05)" style="min-width:0;padding:12px;border:1px solid #ddd;border-radius:9px"><button type="button" class="owner-action" style="margin:0" onclick="generateTableQR()">GENERATE QR</button></div>
+<div id="tableQrResult" class="owner-item" style="display:none;display:block;text-align:center"><div id="tableQrCode" style="display:inline-block;background:white;padding:12px;border-radius:10px"></div><p id="tableQrLink" class="owner-sub" style="overflow-wrap:anywhere"></p><button type="button" class="owner-action" onclick="printTableQR()">PRINT QR CODE</button></div>
 <div class="owner-orders-head"><h3>Smart Combos & Offers</h3><button type="button" onclick="loadOwnerOffers()">↻ Refresh offers</button></div>
 <p class="owner-sub">Create discounts and manage the offers visible to customers.</p>
 <form id="offerForm" onsubmit="saveCafeOffer(event)" style="display:grid;gap:8px;margin-top:10px">
@@ -129,6 +133,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 </form>
 <div id="ownerOffersList" class="owner-list"></div>
 <button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script>
 const WHATSAPP_NUMBER="919053352413";
 // Supabase public browser configuration. Publishable keys are designed for client-side use.
@@ -196,6 +201,28 @@ function render(){
 function showCategory(id,btn){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
 function changeQty(id,price,name,delta){if(soldOutItems.has(name)){alert('This item is sold out.');return}const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next,customization:cart[id]?.customization||""};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
 function customizeItem(id,name){if(!cart[id]){alert("Please add this item to your cart first.");return}const value=prompt("Customize "+name+" (e.g. less spicy, no onion, extra cheese):",cart[id].customization||"");if(value===null)return;cart[id].customization=value.trim();openCart()}
+function generateTableQR(){
+ const table=document.getElementById("qrTableNumber").value.trim();
+ const result=document.getElementById("tableQrResult");
+ const code=document.getElementById("tableQrCode");
+ if(!table){alert("Please enter a table number.");return;}
+ if(typeof QRCode==="undefined"){alert("QR generator is still loading. Please try again in a moment.");return;}
+ const url=window.location.origin+window.location.pathname+"?table="+encodeURIComponent(table);
+ code.innerHTML="";
+ new QRCode(code,{text:url,width:220,height:220,colorDark:"#2b1e16",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+ document.getElementById("tableQrLink").textContent=url;
+ result.style.display="block";
+}
+function printTableQR(){
+ const code=document.querySelector("#tableQrCode img")||document.querySelector("#tableQrCode canvas");
+ if(!code){alert("Generate a QR code first.");return;}
+ const src=code.tagName==="CANVAS"?code.toDataURL("image/png"):code.src;
+ const table=document.getElementById("qrTableNumber").value.trim();
+ const popup=window.open("","_blank","width=480,height=560");
+ if(!popup){alert("Please allow pop-ups to print the QR code.");return;}
+ popup.document.write("<!doctype html><html><head><title>Crave & Sip Table "+table+"</title><style>body{font-family:Arial;text-align:center;padding:35px;color:#2b1e16}img{width:260px;height:260px}h1{font-size:24px}p{font-size:15px}</style></head><body><h1>CRAVE & SIP</h1><h2>TABLE "+table+"</h2><img src=\""+src+"\"><p>Scan to view menu & order</p><script>window.onload=function(){window.print()}<\/script></body></html>");
+ popup.document.close();
+}
 function total(){return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0)}
 function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
 function selectedOffer(){const id=document.getElementById("cartOfferSelect")?.value;return publicOffers.find(o=>o.id===id)||null}
