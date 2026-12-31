@@ -56,6 +56,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <body>
 <header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p><button class="owner-open" onclick="openOwnerPanel()">OWNER PANEL</button></header>
 <section class="hero"><h1>Good Food. Great Moments.</h1><p>Explore our menu and send your order directly to WhatsApp.</p><p id="tableNotice" style="display:none;margin-top:9px;font-weight:800;color:#8a5a16"></p></section>
+<section id="publicOffers" class="reviews-section" style="margin-top:16px;display:none"><div class="reviews-card"><h2>🔥 Special Offers & Combos</h2><p>Enjoy these limited-time deals at Crave & Sip.</p><div id="publicOffersList" class="review-list"></div></div></section>
 <nav class="tabs" id="tabs"></nav>
 <section class="tracking">
  <div class="tracking-card">
@@ -113,6 +114,20 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div id="ownerLoyaltyStats" class="owner-sub">Loading loyalty accounts...</div>
 <input id="ownerLoyaltySearch" type="search" placeholder="Search customer name or phone..." oninput="filterOwnerLoyalty()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px">
 <div id="ownerLoyaltyList" class="owner-list"></div>
+<div class="owner-orders-head"><h3>Smart Combos & Offers</h3><button type="button" onclick="loadOwnerOffers()">↻ Refresh offers</button></div>
+<p class="owner-sub">Create discounts and manage the offers visible to customers.</p>
+<form id="offerForm" onsubmit="saveCafeOffer(event)" style="display:grid;gap:8px;margin-top:10px">
+<input id="offerTitle" required maxlength="100" placeholder="Offer title (e.g. Pizza + Cold Coffee Combo)" style="padding:11px;border:1px solid #ddd;border-radius:9px">
+<textarea id="offerDescription" required maxlength="500" placeholder="Offer details" style="padding:11px;border:1px solid #ddd;border-radius:9px;min-height:65px"></textarea>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<select id="offerDiscountType" required style="padding:10px;border:1px solid #ddd;border-radius:9px"><option value="percentage">Percentage discount</option><option value="fixed">Fixed ₹ discount</option></select>
+<input id="offerDiscountValue" type="number" min="1" step="0.01" required placeholder="Discount value" style="padding:10px;border:1px solid #ddd;border-radius:9px">
+</div>
+<label class="owner-sub">Starts at (optional)<input id="offerStartsAt" type="datetime-local" style="display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:9px;margin-top:4px"></label>
+<label class="owner-sub">Ends at (optional)<input id="offerEndsAt" type="datetime-local" style="display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:9px;margin-top:4px"></label>
+<button class="owner-action" id="offerSaveButton" type="submit">CREATE OFFER</button>
+</form>
+<div id="ownerOffersList" class="owner-list"></div>
 <button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
 <script>
 const WHATSAPP_NUMBER="919053352413";
@@ -246,7 +261,7 @@ async function ownerLogin(){
   const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
   const isAdmin=await check.json();
   if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
-  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
  }catch(error){message.textContent=error.message;}
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
@@ -342,6 +357,82 @@ function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 
+function formatOfferDiscount(offer){
+ const value=Number(offer.discount_value)||0;
+ return offer.discount_type==="percentage"?value+"% OFF":"₹"+value+" OFF";
+}
+function offerDateValue(id){
+ const value=document.getElementById(id).value;
+ return value?new Date(value).toISOString():null;
+}
+async function saveCafeOffer(event){
+ event.preventDefault();
+ if(!ownerAccessToken)return;
+ const title=document.getElementById("offerTitle").value.trim();
+ const description=document.getElementById("offerDescription").value.trim();
+ const discountType=document.getElementById("offerDiscountType").value;
+ const discountValue=Number(document.getElementById("offerDiscountValue").value);
+ const startsAt=offerDateValue("offerStartsAt");
+ const endsAt=offerDateValue("offerEndsAt");
+ const button=document.getElementById("offerSaveButton");
+ if(!title||!description||!Number.isFinite(discountValue)||discountValue<=0){document.getElementById("ownerMessage").textContent="Enter valid offer details.";return;}
+ if(discountType==="percentage"&&discountValue>100){document.getElementById("ownerMessage").textContent="Percentage discount cannot be more than 100.";return;}
+ if(startsAt&&endsAt&&new Date(endsAt)<=new Date(startsAt)){document.getElementById("ownerMessage").textContent="End date must be after start date.";return;}
+ button.disabled=true;button.textContent="SAVING OFFER...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/offers",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken,"Prefer":"return=representation"},body:JSON.stringify({title:title,description:description,discount_type:discountType,discount_value:discountValue,active:true,starts_at:startsAt,ends_at:endsAt})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.message||result.details||"Could not save offer.");
+  document.getElementById("offerForm").reset();
+  document.getElementById("ownerMessage").textContent="Offer created successfully.";
+  await loadOwnerOffers();await loadPublicOffers();
+ }catch(error){document.getElementById("ownerMessage").textContent="Offer save failed: "+error.message;}
+ finally{button.disabled=false;button.textContent="CREATE OFFER";}
+}
+async function loadOwnerOffers(){
+ const list=document.getElementById("ownerOffersList");
+ if(!list||!ownerAccessToken)return;
+ list.textContent="Loading offers...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/offers?select=id,title,description,discount_type,discount_value,active,starts_at,ends_at&order=created_at.desc",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+  const rows=await response.json();
+  if(!response.ok)throw new Error(rows.message||"Could not load offers.");
+  if(!rows.length){list.textContent="No offers created yet.";return;}
+  list.innerHTML=rows.map(function(offer){
+   const status=offer.active?"ACTIVE":"INACTIVE";
+   const dateText=(offer.starts_at?"From "+new Date(offer.starts_at).toLocaleString():"Anytime")+(offer.ends_at?" • Until "+new Date(offer.ends_at).toLocaleString():"");
+   return '<div class="owner-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>'+escapeHtml(offer.title)+'</strong><span class="owner-toggle '+(offer.active?"on":"off")+'">'+status+'</span></div><div class="owner-order-meta">'+escapeHtml(offer.description)+'</div><small>'+escapeHtml(formatOfferDiscount(offer))+' • '+escapeHtml(dateText)+'</small><div class="owner-review-actions"><button class="'+(offer.active?"review-hide":"review-approve")+'" data-offer-id="'+escapeHtml(offer.id)+'" data-next-active="'+(!offer.active)+'" onclick="toggleCafeOffer(this)">'+(offer.active?"DEACTIVATE":"ACTIVATE")+'</button></div></div>';
+  }).join("");
+ }catch(error){list.textContent="Could not load offers: "+error.message;}
+}
+async function toggleCafeOffer(button){
+ const id=button.dataset.offerId;
+ const active=button.dataset.nextActive==="true";
+ button.disabled=true;
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/offers?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken,"Prefer":"return=representation"},body:JSON.stringify({active:active})});
+  const rows=await response.json();
+  if(!response.ok||!Array.isArray(rows)||!rows.length)throw new Error(rows.message||"Could not update offer.");
+  document.getElementById("ownerMessage").textContent="Offer "+(active?"activated.":"deactivated.");
+  await loadOwnerOffers();await loadPublicOffers();
+ }catch(error){document.getElementById("ownerMessage").textContent=error.message;button.disabled=false;}
+}
+async function loadPublicOffers(){
+ const section=document.getElementById("publicOffers");
+ const list=document.getElementById("publicOffersList");
+ if(!section||!list)return;
+ try{
+  const now=new Date().toISOString();
+  const response=await fetch(SUPABASE_URL+"/rest/v1/offers?select=title,description,discount_type,discount_value,starts_at,ends_at&active=eq.true&or=(starts_at.is.null,starts_at.lte."+encodeURIComponent(now)+")&or=(ends_at.is.null,ends_at.gte."+encodeURIComponent(now)+")&order=created_at.desc",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
+  const rows=await response.json();
+  if(!response.ok)throw new Error(rows.message||"Could not load offers.");
+  if(!rows.length){section.style.display="none";return;}
+  section.style.display="block";
+  list.innerHTML=rows.map(function(offer){
+   return '<article class="review-entry"><strong>'+escapeHtml(offer.title)+'</strong><div class="review-stars">'+escapeHtml(formatOfferDiscount(offer))+'</div><p>'+escapeHtml(offer.description)+'</p></article>';
+  }).join("");
+ }catch(error){section.style.display="none";console.warn("Offers unavailable",error);}
+}
 async function loadOwnerLoyalty(){
  const list=document.getElementById("ownerLoyaltyList");
  const stats=document.getElementById("ownerLoyaltyStats");
@@ -507,7 +598,7 @@ async function sendOrder(){
   sendButton.textContent="SEND ORDER ON WHATSAPP";
  }
 }
-render();updateCart();refreshMenuAvailability();loadPublicReviews();
+render();updateCart();refreshMenuAvailability();loadPublicReviews();loadPublicOffers();
 const qrTable=new URLSearchParams(window.location.search).get("table");
 if(qrTable){const tableInput=document.getElementById("table");tableInput.value=qrTable;tableInput.readOnly=true;tableInput.style.background="#f4eee7";const notice=document.getElementById("tableNotice");notice.textContent="You are ordering for Table "+qrTable;notice.style.display="block";}
 </script>
