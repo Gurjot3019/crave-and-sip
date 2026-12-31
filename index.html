@@ -145,9 +145,7 @@ function sendOrder(){
   orderItems,
   "",
   "*TOTAL BILL: "+money(total())+"*",
-  "",
-  "Thank you for choosing *Crave & Sip*! 💗",
-  "We hope you enjoy every sip and bite. Visit again soon!"
+  ""
  ];
  const message=parts.join("\n");
  const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
