@@ -116,7 +116,11 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div id="ownerLoyaltyStats" class="owner-sub">Loading loyalty accounts...</div>
 <input id="ownerLoyaltySearch" type="search" placeholder="Search customer name or phone..." oninput="filterOwnerLoyalty()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px">
 <div id="ownerLoyaltyList" class="owner-list"></div>
-<div class="owner-orders-head"><h3>Table QR Codes</h3></div>
+<div class="owner-orders-head"><h3>Common Café QR Code</h3></div>
+<p class="owner-sub">Print this single QR code at the café entrance or on every table. Customers scan it, browse the menu, and choose any currently available table at checkout.</p>
+<button type="button" class="owner-action" onclick="generateCommonQR()">GENERATE COMMON QR</button>
+<div id="commonQrResult" class="owner-item" style="display:none;text-align:center;flex-direction:column"><div id="commonQrCode" style="display:inline-block;background:white;padding:12px;border-radius:10px"></div><p id="commonQrLink" class="owner-sub" style="overflow-wrap:anywhere"></p><button type="button" class="owner-action" onclick="printCommonQR()">PRINT COMMON QR</button></div>
+<div class="owner-orders-head"><h3>Table QR Codes (Optional)</h3></div>
 <p class="owner-sub">Generate a QR code for each café table. Customers can scan it to open the menu with their table number filled in automatically.</p>
 <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0"><input id="qrTableNumber" inputmode="numeric" maxlength="8" placeholder="Enter table number (e.g. 05)" style="min-width:0;padding:12px;border:1px solid #ddd;border-radius:9px"><button type="button" class="owner-action" style="margin:0" onclick="generateTableQR()">GENERATE QR</button></div>
 <div id="tableQrResult" class="owner-item" style="display:none;text-align:center"><div id="tableQrCode" style="display:inline-block;background:white;padding:12px;border-radius:10px"></div><p id="tableQrLink" class="owner-sub" style="overflow-wrap:anywhere"></p><button type="button" class="owner-action" onclick="printTableQR()">PRINT QR CODE</button></div>
@@ -220,6 +224,25 @@ function searchMenu(){
 }
 function changeQty(id,price,name,delta){if(soldOutItems.has(name)){alert('This item is sold out.');return}const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next,customization:cart[id]?.customization||""};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
 function customizeItem(id,name){if(!cart[id]){alert("Please add this item to your cart first.");return}const value=prompt("Customize "+name+" (e.g. less spicy, no onion, extra cheese):",cart[id].customization||"");if(value===null)return;cart[id].customization=value.trim();openCart()}
+function generateCommonQR(){
+ const result=document.getElementById("commonQrResult");
+ const code=document.getElementById("commonQrCode");
+ if(typeof QRCode==="undefined"){alert("QR generator is still loading. Please try again in a moment.");return;}
+ const url=window.location.origin+window.location.pathname;
+ code.innerHTML="";
+ new QRCode(code,{text:url,width:240,height:240,colorDark:"#2b1e16",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+ document.getElementById("commonQrLink").textContent=url;
+ result.style.display="flex";
+}
+function printCommonQR(){
+ const code=document.querySelector("#commonQrCode img")||document.querySelector("#commonQrCode canvas");
+ if(!code){alert("Generate the common QR code first.");return;}
+ const src=code.tagName==="CANVAS"?code.toDataURL("image/png"):code.src;
+ const popup=window.open("","_blank","width=480,height=560");
+ if(!popup){alert("Please allow pop-ups to print the QR code.");return;}
+ popup.document.write("<!doctype html><html><head><title>Crave & Sip Common QR</title><style>body{font-family:Arial;text-align:center;padding:35px;color:#2b1e16}img{width:280px;height:280px}h1{font-size:26px}p{font-size:16px}</style></head><body><h1>CRAVE & SIP</h1><h2>SCAN • VIEW MENU • CHOOSE TABLE • ORDER</h2><img src=\""+src+"\"><p>Scan to view our menu and select an available table.</p><script>window.onload=function(){window.print()}<\\/script></body></html>");
+ popup.document.close();
+}
 function generateTableQR(){
  const table=document.getElementById("qrTableNumber").value.trim();
  const result=document.getElementById("tableQrResult");
