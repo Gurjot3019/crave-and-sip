@@ -53,7 +53,66 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 .review-list{display:grid;gap:10px;margin-top:14px}.review-entry{border:1px solid var(--line);background:#fffaf5;border-radius:11px;padding:12px}
 .review-entry strong{font-size:13px}.review-stars{color:#d99400;letter-spacing:2px}.review-entry p{margin:6px 0 0;font-size:12px;color:var(--brown)}
 .owner-review-actions{display:flex;gap:7px;margin-top:9px}.owner-review-actions button{border:0;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:900;cursor:pointer}.review-approve{background:#e2f5e9;color:#176b38}.review-hide{background:#fbe5e5;color:#a32929}
-.brand-lockup{display:flex;align-items:center;justify-content:center;gap:13px;max-width:520px;margin:0 auto}.brand-logo{width:72px;height:72px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 3px 8px #0005)}.brand-lockup>div:nth-child(2){text-align:left}.brand-flourish{font-size:35px;color:var(--gold);margin-left:2px}.brand-lockup p{margin-top:5px}@media(max-width:420px){.brand-lockup{gap:8px}.brand-logo{width:58px;height:58px}.brand{font-size:23px}.brand-flourish{font-size:26px}}.site-header{position:sticky;top:0;z-index:5;background:linear-gradient(145deg,#2b130b 0%,#4a2515 55%,#2b130b 100%);color:#fff;padding:12px 16px 13px;text-align:center;box-shadow:0 5px 18px #16090455;border-bottom:1px solid #b98239}.site-logo{display:block;width:126px;height:126px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 4px 9px #0006)}.site-tagline{margin:0!important;color:#f3dfc3;font-size:10px;letter-spacing:1.7px;font-weight:700}.site-header .owner-open{margin-top:9px;padding:6px 14px;border-color:#c99b4d;color:#f5cf83;background:#ffffff0b}.site-header .owner-open:hover{background:#c99b4d;color:#281208}@media(max-width:480px){.site-header{padding:9px 12px 11px}.site-logo{width:108px;height:108px}.site-tagline{font-size:9px;letter-spacing:1.1px}}</style>
+.brand-lockup{display:flex;align-items:center;justify-content:center;gap:13px;max-width:520px;margin:0 auto}.brand-logo{width:72px;height:72px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 3px 8px #0005)}.brand-lockup>div:nth-child(2){text-align:left}.brand-flourish{font-size:35px;color:var(--gold);margin-left:2px}.brand-lockup p{margin-top:5px}@media(max-width:420px){.brand-lockup{gap:8px}.brand-logo{width:58px;height:58px}.brand{font-size:23px}.brand-flourish{font-size:26px}}.site-header{position:sticky;top:0;z-index:5;background:linear-gradient(145deg,#2b130b 0%,#4a2515 55%,#2b130b 100%);color:#fff;padding:12px 16px 13px;text-align:center;box-shadow:0 5px 18px #16090455;border-bottom:1px solid #b98239}.site-logo{display:block;width:126px;height:126px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 4px 9px #0006)}.site-tagline{margin:0!important;color:#f3dfc3;font-size:10px;letter-spacing:1.7px;font-weight:700}.site-header .owner-open{margin-top:9px;padding:6px 14px;border-color:#c99b4d;color:#f5cf83;background:#ffffff0b}.site-header .owner-open:hover{background:#c99b4d;color:#281208}@media(max-width:480px){.site-header{padding:9px 12px 11px}.site-logo{width:108px;height:108px}.site-tagline{font-size:9px;letter-spacing:1.1px}}
+/* Crave & Sip — warm, playful Gen-Z café refresh */
+:root{--brown:#24130e;--cream:#fffaf5;--gold:#e9ad45;--muted:#806e62;--line:#eddfd2;--white:#fff;--accent:#c76b50;--softpink:#f8e8df}
+body{background:radial-gradient(ellipse at 8% 16%,#f8eee5 0,transparent 32%),radial-gradient(ellipse at 92% 42%,#f5e6dc 0,transparent 28%),var(--cream);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.12px}
+.site-header{background:linear-gradient(135deg,#1e100c 0%,#422315 52%,#25130d 100%);padding:10px 16px 12px;border-bottom:1px solid #c28a45;box-shadow:0 8px 24px #28140d25}
+.site-logo{width:112px;height:112px;margin-bottom:2px;filter:drop-shadow(0 5px 12px #0008)}
+.site-tagline{font-size:9px;letter-spacing:2px;color:#f4dcb9}
+.site-header .owner-open{margin-top:8px;border:1px solid #c99b62;background:#ffffff0c;color:#f6d49b;border-radius:30px;padding:7px 15px;letter-spacing:1px}
+.hero{max-width:850px;margin:0 auto;padding:30px 18px 18px;text-align:center}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,5vw,39px);font-weight:700;letter-spacing:-1.1px;color:#382016;margin:2px 0 8px}
+.hero p{font-size:13px;line-height:1.6;color:#826d60}
+.hero p:first-of-type:after{content:" ✨";color:var(--accent)}
+.tabs{top:137px;gap:9px;padding:12px max(14px,calc((100% - 850px)/2));background:#fffaf5eF;backdrop-filter:blur(14px);border-top:1px solid #efe2d7;border-bottom:1px solid #eadbce}
+.tab{border:1px solid #ead9ca;border-radius:30px;padding:10px 16px;background:#fff;color:#5a3a2a;font-size:12px;font-weight:800;box-shadow:0 3px 9px #4223150a;transition:all .18s ease}
+.tab.active{background:#3b2116;border-color:#3b2116;color:#ffdda0;box-shadow:0 5px 13px #3b21162b}
+.menu-search{margin:12px auto 16px}
+.menu-search input{height:48px;border-radius:30px;padding:0 18px;background:#fff;border:1px solid #e8d8ca;box-shadow:0 7px 20px #4223150a;font-size:13px}
+.menu-search input:focus,input:focus,textarea:focus{outline:2px solid #e9ad4570;outline-offset:1px;border-color:#d59a4b}
+.menu-search p{padding-left:8px;color:#927d70;font-size:10px}
+main{padding-top:5px}
+.section-title{font-family:Georgia,"Times New Roman",serif;color:#3a2116;font-size:23px;letter-spacing:-.55px;margin:24px 2px 14px}
+.menu-grid{gap:15px}
+.item{background:#fff;border:1px solid #f0e3d8;border-radius:20px;box-shadow:0 8px 24px #3b21160c;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.item:hover{transform:translateY(-4px);box-shadow:0 14px 30px #3b21161a;border-color:#e4c6a7}
+.item-photo{height:148px;background:#f0e6dc}
+.item-content{padding:13px 13px 14px}
+.item h3{font-size:14px;line-height:1.35;color:#382116}
+.item .desc{font-size:11px;line-height:1.5;color:#8a776b}
+.price{font-size:16px;color:#482817}
+.add{background:#3a2116;color:#ffe1a7;border-radius:30px;padding:9px 14px;font-size:11px;letter-spacing:.25px;box-shadow:0 4px 10px #3a211625}
+.add:hover{background:#68402a}
+.customize-btn{border:1px solid #ead8c7;background:#fbf3ec;border-radius:30px;color:#6a422c;padding:8px 12px;font-size:10px}
+.tracking{margin:25px auto 24px}
+.tracking-card{background:linear-gradient(145deg,#fff 0%,#fff7ef 100%);border:1px solid #ead9c9;border-radius:24px;padding:21px;box-shadow:0 12px 32px #42231510}
+.tracking-icon{background:#f5e4d6;border-radius:16px}
+.tracking-heading h2{font-family:Georgia,serif;font-size:23px;color:#3a2116}
+.tracking-heading p{line-height:1.5;color:#887366}
+.tracking-form input{border-radius:12px}
+.track-btn{background:#3a2116;border-radius:30px;color:#ffe0a2}
+.reviews-section{margin-top:25px;margin-bottom:24px}
+.reviews-card{border:1px solid #ecded2;border-radius:22px;padding:19px;background:linear-gradient(145deg,#fff,#fffaf6);box-shadow:0 9px 26px #4223150c}
+.reviews-card h2{font-family:Georgia,serif;font-size:23px;color:#3a2116}
+.reviews-card p{line-height:1.55;color:#89776b}
+.review-submit{border-radius:30px;background:#3a2116;color:#ffe0a2}
+.review-entry{border-radius:14px;background:#fff9f4;border-color:#eee0d4}
+.cartbar{background:linear-gradient(110deg,#21120d,#432516);padding:12px max(16px,calc((100% - 820px)/2));border-top:1px solid #b77b3b;box-shadow:0 -7px 24px #2c170d24}
+.cartbar strong{font-size:13px;letter-spacing:.2px}.cartbar small{color:#e8d4bf}
+.cartbar button{background:linear-gradient(135deg,#f5c66f,#e8a83e);color:#2b170d;border-radius:30px;padding:13px 20px;box-shadow:0 4px 12px #0002;font-size:11px;letter-spacing:.4px}
+.modal{background:#fffaf5;border:1px solid #ead9ca;box-shadow:0 18px 55px #1e100c30}
+.modal .close{background:#f2e5da;color:#432719}
+.send{background:linear-gradient(135deg,#258d55,#176c40);border-radius:30px;box-shadow:0 5px 14px #168b4b30}
+input,textarea{border-radius:12px;border-color:#e7d8cb}
+footer{padding:25px 18px 100px;color:#947f70;font-size:11px}
+.owner-box{border:1px solid #ead9ca;border-radius:22px;background:#fffaf5}
+.owner-action{border-radius:30px;background:#3a2116;color:#ffe0a2}
+.owner-item,.owner-order{border-radius:14px;border-color:#eddfd2}
+@media(min-width:650px){.site-logo{width:118px;height:118px}.tabs{top:143px}.item-photo{height:165px}}
+@media(max-width:600px){.tabs{top:137px;padding:10px 12px}.hero{padding-top:23px}.item-photo{height:132px}.item-content{padding:11px}.item h3{font-size:12px}.item .desc{font-size:10px}.cartbar{padding:11px 14px}.tracking-card{padding:17px}}
+@media(max-width:380px){.tabs{top:132px}.menu-grid{gap:10px}.item{border-radius:16px}.item-photo{height:116px}.item-content{padding:10px}.add{padding:8px 10px}}
+</style>
 </head>
 <body>
 <header class="site-header"><img class="site-logo" src="assets/crave-sip-logo.svg" alt="Crave & Sip Café"><p class="site-tagline">SCAN • SELECT • ORDER AT YOUR TABLE</p><button class="owner-open" onclick="openOwnerPanel()">OWNER PANEL</button></header>
