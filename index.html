@@ -43,10 +43,10 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center}.modal{border-radius:18px}.tabs{justify-content:center;top:76px}}
 @media(max-width:360px){.menu-grid{grid-template-columns:1fr}.brand{font-size:23px}}
-.sold-out{opacity:.72}.sold-out .item-photo{filter:grayscale(.65)}.sold-out-label{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#fbe5e5;color:#a32929;font-size:11px;font-weight:900}.add:disabled{background:#999;cursor:not-allowed}</style>
+.sold-out{opacity:.72}.sold-out .item-photo{filter:grayscale(.65)}.sold-out-label{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#fbe5e5;color:#a32929;font-size:11px;font-weight:900}.add:disabled{background:#999;cursor:not-allowed}.owner-open{margin-top:9px;border:1px solid #d8b76b;background:transparent;color:#f4b41a;border-radius:20px;padding:6px 12px;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer}.owner-overlay{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center;padding:14px}.owner-overlay.show{display:flex}.owner-box{background:var(--cream);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005}.owner-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.owner-title h2{margin:0;font-size:20px}.owner-sub{font-size:12px;color:var(--muted);line-height:1.5}.owner-action{width:100%;border:0;border-radius:9px;background:var(--brown);color:#fff;padding:12px;font-weight:900;cursor:pointer}.owner-list{display:grid;gap:9px;margin-top:14px}.owner-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border:1px solid var(--line);border-radius:11px;padding:11px}.owner-item strong{font-size:12px}.owner-item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.owner-toggle{border:0;border-radius:18px;padding:8px 11px;font-size:10px;font-weight:900;white-space:nowrap;cursor:pointer}.owner-toggle.on{background:#e2f5e9;color:#176b38}.owner-toggle.off{background:#fbe5e5;color:#a32929}.owner-message{font-size:12px;line-height:1.5;margin-top:10px;color:var(--muted)}.owner-logout{background:#eee1d5;color:var(--brown);margin-top:12px}</style>
 </head>
 <body>
-<header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p></header>
+<header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p><button class="owner-open" onclick="openOwnerPanel()">OWNER PANEL</button></header>
 <section class="hero"><h1>Good Food. Great Moments.</h1><p>Explore our menu and send your order directly to WhatsApp.</p><p id="tableNotice" style="display:none;margin-top:9px;font-weight:800;color:#8a5a16"></p></section>
 <nav class="tabs" id="tabs"></nav>
 <section class="tracking">
@@ -74,6 +74,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive WhatsApp order updates from Crave & Sip when available.</label>
 <button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint" id="orderHint">Your order will open in WhatsApp. Automatic customer messages will work after the secure API setup is activated.</p>
 </div></div>
+<div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerMenuList" class="owner-list"></div><button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
 <script>
 const WHATSAPP_NUMBER="919053352413";
 // Supabase public browser configuration. Publishable keys are designed for client-side use.
@@ -187,6 +188,63 @@ async function trackOrder(){
   button.textContent="TRACK MY ORDER";
  }
 }
+
+let ownerAccessToken=null;
+function openOwnerPanel(){document.getElementById("ownerOverlay").classList.add("show");document.getElementById("ownerMessage").textContent="";}
+function closeOwnerPanel(){document.getElementById("ownerOverlay").classList.remove("show");}
+async function ownerLogin(){
+ const email=document.getElementById("ownerEmail").value.trim();
+ const password=document.getElementById("ownerPassword").value;
+ const button=document.getElementById("ownerLoginButton");
+ const message=document.getElementById("ownerMessage");
+ if(!email||!password){message.textContent="Enter your owner email and password.";return;}
+ button.disabled=true;button.textContent="CHECKING LOGIN...";message.textContent="Signing in securely...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({email:email,password:password})});
+  const session=await response.json();
+  if(!response.ok||!session.access_token)throw new Error(session.msg||session.message||"Login failed. Check your email and password.");
+  ownerAccessToken=session.access_token;
+  const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
+  const isAdmin=await check.json();
+  if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();
+ }catch(error){message.textContent=error.message;}
+ finally{button.disabled=false;button.textContent="SECURE LOGIN";}
+}
+async function loadOwnerMenu(){
+ const list=document.getElementById("ownerMenuList");list.innerHTML="";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/menu_items?select=id,name,category,available&order=category,name",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+  const items=await response.json();if(!response.ok)throw new Error(items.message||"Could not load menu items.");
+  if(!items.length){list.textContent="No database menu items found.";return;}
+  list.innerHTML=items.map(function(item){return '<div class="owner-item"><div><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category||"Menu")+'</small></div><button class="owner-toggle '+(item.available?"on":"off")+'" data-item-id="'+escapeHtml(item.id)+'" data-available="'+(item.available?"true":"false")+'" onclick="toggleMenuAvailability(this)">'+(item.available?"AVAILABLE":"SOLD OUT")+'</button></div>';}).join("");
+  document.getElementById("ownerMessage").textContent="Loaded "+items.length+" database menu items.";
+ }catch(error){document.getElementById("ownerMessage").textContent=error.message;}
+}
+async function toggleMenuAvailability(button){
+ const id=button.dataset.itemId;const next=button.dataset.available!=="true";button.disabled=true;
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/menu_items?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken,"Prefer":"return=representation"},body:JSON.stringify({available:next,updated_at:new Date().toISOString()})});
+  const rows=await response.json();if(!response.ok||!Array.isArray(rows)||!rows.length)throw new Error(rows.message||"Could not save availability. Check admin permissions.");
+  button.dataset.available=String(next);button.textContent=next?"AVAILABLE":"SOLD OUT";button.className="owner-toggle "+(next?"on":"off");
+  await refreshMenuAvailability();document.getElementById("ownerMessage").textContent=rows[0].name+" is now "+(next?"available.":"sold out.");
+ }catch(error){document.getElementById("ownerMessage").textContent=error.message;}
+ finally{button.disabled=false;}
+}
+async function refreshMenuAvailability(){
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/menu_items?select=id,name,available",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
+  if(!response.ok)return;const rows=await response.json();const unavailable=new Set(rows.filter(function(x){return x.available===false;}).map(function(x){return x.name;}));
+  document.querySelectorAll("#menu .item").forEach(function(card){
+   const name=card.querySelector("h3")?.textContent;if(!name)return;
+   const sold=unavailable.has(name)||soldOutItems.has(name);card.classList.toggle("sold-out",sold);
+   let label=card.querySelector(".sold-out-label");const customize=card.querySelector(".customize-btn");const add=card.querySelector(".add");
+   if(sold){if(customize)customize.remove();if(add){add.textContent="SOLD OUT";add.disabled=true;}if(!label){label=document.createElement("span");label.className="sold-out-label";label.textContent="SOLD OUT";card.querySelector(".item-content").insertBefore(label,card.querySelector(".item-bottom"));}}
+   else{if(label)label.remove();if(add){add.disabled=false;add.textContent="ADD +";}if(!customize){const id=slug(name);const btn=document.createElement("button");btn.className="customize-btn";btn.textContent="CUSTOMIZE ✨";btn.onclick=function(){customizeItem(id,name);};card.querySelector(".item-content").insertBefore(btn,card.querySelector(".item-bottom"));}}
+  });
+ }catch(error){console.error("Availability refresh failed",error);}
+}
+function ownerLogout(){ownerAccessToken=null;document.getElementById("ownerLogin").style.display="block";document.getElementById("ownerDashboard").style.display="none";document.getElementById("ownerPassword").value="";document.getElementById("ownerMessage").textContent="You are logged out.";}
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
@@ -268,7 +326,7 @@ async function sendOrder(){
   sendButton.textContent="SEND ORDER ON WHATSAPP";
  }
 }
-render();updateCart();
+render();updateCart();refreshMenuAvailability();
 const qrTable=new URLSearchParams(window.location.search).get("table");
 if(qrTable){const tableInput=document.getElementById("table");tableInput.value=qrTable;tableInput.readOnly=true;tableInput.style.background="#f4eee7";const notice=document.getElementById("tableNotice");notice.textContent="You are ordering for Table "+qrTable;notice.style.display="block";}
 </script>
