@@ -108,6 +108,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint" id="orderHint">Your order will open in WhatsApp. Automatic customer messages will work after the secure API setup is activated.</p>
 </div></div>
 <div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><div class="owner-orders-head"><h3>Live Table Status</h3><button type="button" onclick="loadOwnerTableStatus()">↻ Refresh tables</button></div><p class="owner-sub">See which tables are occupied and which are free. A table becomes available automatically when its order is marked SERVED or CANCELLED.</p><div id="ownerTableStats" class="owner-sub">Loading table status...</div><div id="ownerTableList" class="owner-list"></div>
+<div class="owner-orders-head"><h3>Today's Sales Overview</h3><button type="button" onclick="loadOwnerSalesSummary()">↻ Refresh sales</button></div><p class="owner-sub">Today's orders and order value. Cancelled orders are excluded from the value; this is not a payment-settlement total.</p><div id="ownerSalesSummary" class="owner-list"><div class="owner-item">Loading today's sales...</div></div>
 <div class="owner-orders-head"><h3>Recent Orders</h3><button type="button" onclick="loadOwnerOrders()">↻ Refresh orders</button></div><p class="owner-sub">Review incoming orders and update their preparation status.</p><div id="ownerOrdersList" class="owner-list"></div>
 <div class="owner-orders-head"><h3>Customer Reviews</h3><button type="button" onclick="loadOwnerReviews()">↻ Refresh reviews</button></div>
 <p class="owner-sub">Approve reviews to show them publicly, or hide them.</p>
@@ -335,7 +336,7 @@ async function ownerLogin(){
   const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
   const isAdmin=await check.json();
   if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
-  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerTableStatus();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerTableStatus();await loadOwnerSalesSummary();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
  }catch(error){message.textContent=error.message;}
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
@@ -369,6 +370,31 @@ async function loadOwnerTableStatus(){
   if(!rows.length){list.textContent="No tables found.";return;}
   list.innerHTML=rows.map(function(t){const isFree=t.status==="available";return '<div class="owner-item"><div><strong>Table '+escapeHtml(t.table_number)+'</strong><small>'+(t.active?"Active":"Inactive")+'</small></div><span class="owner-toggle '+(isFree?"on":"off")+'">'+(isFree?"AVAILABLE":"OCCUPIED")+'</span></div>';}).join("");
  }catch(error){list.textContent="Could not load table status: "+error.message;stats.textContent="Table status unavailable.";}
+}
+async function loadOwnerSalesSummary(){
+ const panel=document.getElementById("ownerSalesSummary");
+ if(!panel||!ownerAccessToken)return;
+ panel.innerHTML='<div class="owner-item">Loading today\'s sales...</div>';
+ try{
+  const start=new Date();start.setHours(0,0,0,0);
+  const end=new Date(start);end.setDate(end.getDate()+1);
+  const from=encodeURIComponent(start.toISOString());
+  const until=encodeURIComponent(end.toISOString());
+  const url=SUPABASE_URL+"/rest/v1/orders?select=id,status,subtotal,payment_status,created_at&created_at=gte."+from+"&created_at=lt."+until;
+  const response=await fetch(url,{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+  const rows=await response.json();
+  if(!response.ok)throw new Error(rows.message||"Could not load today's sales.");
+  const active=rows.filter(function(order){return order.status!=="cancelled";});
+  const value=active.reduce(function(sum,order){return sum+(Number(order.subtotal)||0);},0);
+  const served=active.filter(function(order){return order.status==="served";}).length;
+  const pending=active.filter(function(order){return !["served","cancelled"].includes(order.status);}).length;
+  const paid=active.filter(function(order){return order.payment_status==="paid";}).length;
+  panel.innerHTML='<div class="owner-item"><div><strong>Orders today</strong><small>All statuses, including cancelled</small></div><strong>'+rows.length+'</strong></div>'+
+   '<div class="owner-item"><div><strong>Today\'s order value</strong><small>Excludes cancelled orders</small></div><strong>'+money(value)+'</strong></div>'+
+   '<div class="owner-item"><div><strong>Served orders</strong><small>Completed service status</small></div><strong>'+served+'</strong></div>'+
+   '<div class="owner-item"><div><strong>Pending / in progress</strong><small>Not served or cancelled</small></div><strong>'+pending+'</strong></div>'+
+   '<div class="owner-item"><div><strong>Marked paid</strong><small>Payment status recorded as paid</small></div><strong>'+paid+'</strong></div>';
+ }catch(error){panel.textContent="Could not load sales summary: "+error.message;}
 }
 async function loadOwnerOrders(){
  const list=document.getElementById("ownerOrdersList");
@@ -412,6 +438,7 @@ async function saveOrderStatus(button){
   document.getElementById("ownerMessage").textContent="Order "+(rows[0].tracking_code||"") +" updated to "+status.replace(/_/g," ")+".";
   await loadOwnerOrders();
   await loadOwnerTableStatus();
+  await loadOwnerSalesSummary();
  }catch(error){document.getElementById("ownerMessage").textContent=error.message;}
  finally{button.disabled=false;button.textContent="SAVE STATUS";}
 }
@@ -724,7 +751,7 @@ render();updateCart();refreshMenuAvailability();loadPublicReviews();loadPublicOf
 // Keep the owner dashboard table availability fresh while it is open.
 setInterval(function(){
  const dashboard=document.getElementById("ownerDashboard");
- if(ownerAccessToken&&dashboard&&dashboard.style.display!=="none")loadOwnerTableStatus();
+ if(ownerAccessToken&&dashboard&&dashboard.style.display!=="none"){loadOwnerTableStatus();loadOwnerSalesSummary();}
 },15000);
 const qrTable=new URLSearchParams(window.location.search).get("table");
 if(qrTable){const notice=document.getElementById("tableNotice");notice.textContent="QR opened for Table "+qrTable+". Please select it if it is still available.";notice.style.display="block";loadAvailableTables(qrTable);}
