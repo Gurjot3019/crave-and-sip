@@ -778,7 +778,13 @@ async function sendOrder(){
   if(whatsappWindow){whatsappWindow.location.href=url;}
   else{window.location.href=url;}
 
-  document.getElementById("orderHint").textContent="Order saved successfully! Tracking code: "+result.tracking_code+". WhatsApp is opening to send the order to the cafe.";
+  Object.keys(cart).forEach(id=>delete cart[id]);
+  render();
+  updateCart();
+  const offerSelect=document.getElementById("cartOfferSelect");
+  if(offerSelect)offerSelect.value="";
+  closeCart();
+  document.getElementById("orderHint").textContent="Order saved successfully! Tracking code: "+result.tracking_code+". Your cart has been cleared. WhatsApp is opening to send the order to the cafe.";
  }catch(error){
   if(whatsappWindow)whatsappWindow.close();
   document.getElementById("orderHint").textContent="Order was not saved: "+error.message+" Please try again or contact the cafe.";
