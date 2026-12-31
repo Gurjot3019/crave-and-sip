@@ -33,14 +33,15 @@ main{max-width:850px;margin:auto;padding:8px 14px 115px}.section-title{font-size
 input,textarea{width:100%;padding:12px;border:1px solid #d9cabc;border-radius:9px;margin:6px 0 12px;font:inherit;background:white}label{font-size:12px;font-weight:700}.send{width:100%;background:#168b4b;color:white;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:10px}
 footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 .menu-search{max-width:850px;margin:8px auto 12px;padding:0 14px}.menu-search input{margin:0;border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:0 3px 12px #38231308}.menu-search p{font-size:11px;color:var(--muted);margin:5px 3px 0}
-.tracking{max-width:850px;margin:12px auto 22px;padding:0 14px}
-.tracking-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 7px 22px #3823130d}
-.tracking-card h2{font-size:19px;margin:0 0 6px}
-.tracking-card p{font-size:12px;color:var(--muted);margin:0 0 12px}
-.track-btn{width:100%;background:var(--brown);color:#fff;border:0;border-radius:10px;padding:13px;font-weight:900;cursor:pointer}
-.track-result{display:none;margin-top:13px;padding:13px;border-radius:11px;background:#f8f2eb;font-size:13px;line-height:1.6}
-.track-status{display:inline-block;padding:5px 10px;border-radius:20px;background:#f4b41a;color:var(--brown);font-weight:900;text-transform:capitalize}
-.track-items{margin:8px 0 0;padding-left:18px}.track-progress{display:flex;justify-content:space-between;gap:4px;margin:18px 0 12px}.track-step{flex:1;min-width:0;text-align:center;position:relative;color:#9b9087}.track-step span{display:grid;place-items:center;width:25px;height:25px;margin:0 auto 5px;border:2px solid #d9cabc;border-radius:50%;font-size:11px;font-weight:900;background:#fff}.track-step.done{color:#16804a}.track-step.done span{background:#16804a;color:#fff;border-color:#16804a}.track-step.current small{font-weight:900;color:var(--brown)}.track-step small{font-size:9px;display:block;overflow-wrap:anywhere}.track-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}.track-details>div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px}.track-details small,.track-details strong{display:block}.track-details small{font-size:10px;color:var(--muted);margin-bottom:4px}.track-details strong{font-size:12px;overflow-wrap:anywhere}.track-cancelled{color:#a32929;font-weight:700;margin:12px 0 0}
+.tracking{max-width:850px;margin:20px auto 24px;padding:0 14px}
+.tracking-card{background:linear-gradient(135deg,#fff 0%,#fffaf4 100%);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 28px #38231310}
+.tracking-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}.tracking-icon{width:46px;height:46px;display:grid;place-items:center;background:#f8edda;border-radius:14px;font-size:23px}.tracking-heading h2{font-size:21px;margin:0 0 4px}.tracking-heading p{font-size:12px;color:var(--muted);margin:0}
+.tracking-form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px}.tracking-form label{display:block;font-size:10px;letter-spacing:.7px;color:var(--muted);margin:0 0 5px}.tracking-form input{margin:0;height:45px;border:1px solid #e3d7ca;border-radius:10px;background:#fff}.track-btn{height:45px;min-width:145px;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--brown);color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:900;cursor:pointer}.track-btn:disabled{opacity:.65}.tracking-help{font-size:11px;color:var(--muted);margin:10px 0 0!important}
+.track-result{display:none;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff;font-size:13px;line-height:1.55}
+.track-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--line)}.track-result-head strong{font-size:14px}.track-code{font-size:11px;color:var(--muted);margin-top:3px}.track-status{display:inline-block;padding:6px 11px;border-radius:20px;background:#f8edda;color:#78500a;font-size:11px;font-weight:900;text-transform:capitalize;white-space:nowrap}
+.track-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:20px 0 16px}.track-step{text-align:center;position:relative;color:#aaa098;min-width:0}.track-step:not(:last-child):after{content:"";position:absolute;height:2px;background:#e8dfd6;top:13px;left:calc(50% + 15px);right:calc(-50% + 15px)}.track-step.done:not(:last-child):after{background:#278653}.track-step span{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;margin:0 auto 7px;border:2px solid #e1d8cf;border-radius:50%;font-size:11px;font-weight:900;background:#fff}.track-step.done{color:#278653}.track-step.done span{background:#278653;color:#fff;border-color:#278653}.track-step.current small{font-weight:900;color:var(--brown)}.track-step small{font-size:10px;display:block;overflow-wrap:anywhere}
+.track-current-note{background:#f8f2eb;border-radius:10px;padding:10px 12px;font-size:12px;margin:0 0 12px}.track-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.track-details>div{background:#faf7f2;border:1px solid #eee5dc;border-radius:10px;padding:10px}.track-details small,.track-details strong{display:block}.track-details small{font-size:10px;color:var(--muted);margin-bottom:4px}.track-details strong{font-size:12px;overflow-wrap:anywhere}.track-items-wrap{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.track-items-wrap strong{font-size:12px}.track-items{margin:7px 0 0;padding-left:18px}.track-items li{padding:2px 0;font-size:12px}.track-cancelled{color:#a32929;font-weight:700;margin:12px 0 0}
+@media(max-width:600px){.tracking-card{padding:16px}.tracking-form{grid-template-columns:1fr}.track-btn{width:100%}.track-result-head{align-items:flex-start;flex-direction:column}.track-progress{gap:2px}.track-step small{font-size:9px}.track-step:not(:last-child):after{left:calc(50% + 14px);right:calc(-50% + 14px)}}
 
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center}.modal{border-radius:18px}.tabs{justify-content:center;top:76px}}
 @media(max-width:360px){.menu-grid{grid-template-columns:1fr}.brand{font-size:23px}}
@@ -63,13 +64,13 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <section class="menu-search" aria-label="Search menu"><input id="menuSearch" type="search" placeholder="🔍 Search food or drinks..." oninput="searchMenu()" autocomplete="off"><p id="menuSearchStatus" aria-live="polite">Find your favourite item at Crave & Sip.</p></section>
 <section class="tracking">
  <div class="tracking-card">
-  <h2>Track Your Order 📦</h2>
-  <p>Enter the tracking code from your order confirmation and your mobile number.</p>
-  <label for="trackingCode">Order tracking code</label>
-  <input id="trackingCode" placeholder="e.g. CS-1A2B3C4D" autocomplete="off">
-  <label for="trackingPhone">Mobile number used for the order</label>
-  <input id="trackingPhone" type="tel" inputmode="tel" placeholder="10-digit mobile number">
-  <button class="track-btn" id="trackButton" onclick="trackOrder()">TRACK MY ORDER</button>
+  <div class="tracking-heading"><span class="tracking-icon">📦</span><div><h2>Where's your order?</h2><p>Follow every step from the kitchen to your table.</p></div></div>
+  <div class="tracking-form">
+   <div><label for="trackingCode">TRACKING CODE</label><input id="trackingCode" placeholder="Enter your order code" autocomplete="off"></div>
+   <div><label for="trackingPhone">MOBILE NUMBER</label><input id="trackingPhone" type="tel" inputmode="tel" placeholder="10-digit mobile number"></div>
+   <button class="track-btn" id="trackButton" onclick="trackOrder()"><span>TRACK ORDER</span><span aria-hidden="true">→</span></button>
+  </div>
+  <p class="tracking-help">Use the tracking code and phone number you entered while ordering.</p>
   <div class="track-result" id="trackResult" aria-live="polite"></div>
  </div>
 </section>
@@ -289,48 +290,32 @@ async function trackOrder(){
  const button=document.getElementById("trackButton");
  if(!code||!rawPhone){alert("Please enter your tracking code and mobile number.");return}
  if(phone.length<11||phone.length>15){alert("Please enter a valid mobile number.");return}
- button.disabled=true;
- button.textContent="CHECKING...";
- resultBox.style.display="block";
- resultBox.textContent="Looking up your order...";
+ button.disabled=true;button.innerHTML="<span>CHECKING ORDER...</span>";
+ resultBox.style.display="block";resultBox.textContent="Finding your order details...";
  try{
-  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/track_cafe_order",{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":SUPABASE_PUBLISHABLE_KEY,
-    "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
-   },
-   body:JSON.stringify({p_tracking_code:code,p_customer_phone:phone})
-  });
+  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/track_cafe_order",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({p_tracking_code:code,p_customer_phone:phone})});
   const data=await response.json();
   if(!response.ok)throw new Error(data.message||data.details||"Tracking request failed.");
-  if(!data||!data.tracking_code){
-   resultBox.textContent=(data&&data.message)||"Order not found. Please check your tracking code and phone number.";
-   return;
-  }
+  if(!data||!data.tracking_code){resultBox.textContent=(data&&data.message)||"We couldn't find that order. Check your tracking code and phone number.";return;}
   const rawStatus=String(data.status||"received").toLowerCase();
   const status=rawStatus.replace(/_/g," ");
   const items=Array.isArray(data.items)?data.items:[];
-  const stages=["received","accepted","preparing","ready","served","customer_left"];
+  const stages=["received","accepted","preparing","ready","served"];
   const cancelled=rawStatus==="cancelled";
-  const currentStage=stages.indexOf(rawStatus);
+  const finished=rawStatus==="customer_left";
+  const currentStage=finished?4:stages.indexOf(rawStatus);
   const progress=cancelled?"":stages.map(function(stage,index){const complete=index<=currentStage;return "<div class='track-step "+(complete?"done":"")+(index===currentStage?" current":"")+"'><span>"+(complete?"✓":(index+1))+"</span><small>"+stage.charAt(0).toUpperCase()+stage.slice(1)+"</small></div>";}).join("");
   const details=[];
-  if(data.table_number)details.push("<div><small>Table</small><strong>"+escapeHtml(String(data.table_number))+"</strong></div>");
-  if(data.subtotal!==undefined&&data.subtotal!==null)details.push("<div><small>Order total</small><strong>"+escapeHtml(money(Number(data.subtotal)||0))+"</strong></div>");
-  if(data.created_at){const date=new Date(data.created_at);if(!isNaN(date.getTime()))details.push("<div><small>Placed on</small><strong>"+escapeHtml(date.toLocaleString())+"</strong></div>");}
-  resultBox.innerHTML="<strong>Order found!</strong><br>Tracking code: "+escapeHtml(data.tracking_code)+
-   "<br>Status: <span class='track-status'>"+escapeHtml(status)+"</span>"+
-   (cancelled?"<p class='track-cancelled'>This order has been cancelled. Please contact the café if you need help.</p>":"<div class='track-progress'>"+progress+"</div>")+
+  if(data.table_number)details.push("<div><small>YOUR TABLE</small><strong>"+escapeHtml(String(data.table_number))+"</strong></div>");
+  if(data.subtotal!==undefined&&data.subtotal!==null)details.push("<div><small>ORDER TOTAL</small><strong>"+escapeHtml(money(Number(data.subtotal)||0))+"</strong></div>");
+  if(data.created_at){const date=new Date(data.created_at);if(!isNaN(date.getTime()))details.push("<div><small>ORDER PLACED</small><strong>"+escapeHtml(date.toLocaleString())+"</strong></div>");}
+  const note=cancelled?"This order was cancelled. Please speak to our café team if you need help.":finished?"Your visit is complete. Thank you for choosing Crave & Sip!":rawStatus==="served"?"Your order has been served. Enjoy your meal!":rawStatus==="ready"?"Your order is ready. Please collect it from the counter.":rawStatus==="preparing"?"Our team is preparing your order fresh.":rawStatus==="accepted"?"The café has accepted your order.":"We've received your order. The café team will update its progress here.";
+  resultBox.innerHTML="<div class='track-result-head'><div><strong>Your order update</strong><div class='track-code'>Order "+escapeHtml(data.tracking_code)+"</div></div><span class='track-status'>"+escapeHtml(status)+"</span></div>"+
+   (cancelled?"<p class='track-cancelled'>"+note+"</p>":"<div class='track-progress'>"+progress+"</div><p class='track-current-note'>"+note+"</p>")+
    (details.length?"<div class='track-details'>"+details.join("")+"</div>":"")+
-   (items.length?"<br><strong>Items</strong><ul class='track-items'>"+items.map(x=>"<li>"+escapeHtml(x.name)+" × "+escapeHtml(String(x.quantity))+"</li>").join("")+"</ul>":"");
- }catch(error){
-  resultBox.textContent="Could not check your order: "+error.message;
- }finally{
-  button.disabled=false;
-  button.textContent="TRACK MY ORDER";
- }
+   (items.length?"<div class='track-items-wrap'><strong>What's in your order</strong><ul class='track-items'>"+items.map(function(x){return "<li>"+escapeHtml(x.name||"Item")+" × "+escapeHtml(String(x.quantity||1))+"</li>";}).join("")+"</ul></div>":"");
+ }catch(error){resultBox.textContent="Couldn't check your order: "+error.message;}
+ finally{button.disabled=false;button.innerHTML="<span>TRACK ORDER</span><span aria-hidden='true'>→</span>";}
 }
 
 let ownerAccessToken=null;
