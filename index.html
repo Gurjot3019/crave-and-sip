@@ -50,13 +50,14 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <label for="table">Table number</label><input id="table" placeholder="e.g. 05">
 <label for="phone">Your WhatsApp number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number">
 <label for="note">Special instructions (optional)</label><textarea id="note" rows="2" placeholder="Less spicy, no onion..."></textarea>
-<label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive an order thank-you/confirmation message from Crave & Sip on WhatsApp.</label>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive WhatsApp order updates from Crave & Sip when available.</label>
 <button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint" id="orderHint">Your order will open in WhatsApp. Automatic customer messages will work after the secure API setup is activated.</p>
 </div></div>
 <script>
 const WHATSAPP_NUMBER="919053352413";
-// Set this to your deployed secure backend URL after Cloud API setup. Never put API tokens here.
-const ORDER_API_URL="";
+// Supabase public browser configuration. Publishable keys are designed for client-side use.
+const SUPABASE_URL="https://aiayknxtxxpdrhpsiogm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_UiygSQpX0qQtGqHm-1BGHA_Mw-_bgfD";
 const menuData=[
 ["Mocktails",[["Virgin Mint Mojito",110],["Blue Lagoon",120],["Watermelon Cooler",130],["Green Apple Fizz",140]]],
 ["Shakes",[["Classic Cold Coffee",120],["Oreo Crunch Shake",150],["Dark Chocolate Thick Shake",170],["KitKat Berry Shake",180]]],
@@ -121,7 +122,7 @@ function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
 function updateCart(){document.getElementById("cartCount").textContent=count()+" items";document.getElementById("cartTotal").textContent="Total: "+money(total())}
 function openCart(){if(!count()){alert("Please add an item to your cart first.");return}document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");document.getElementById("modalTotal").textContent=money(total());document.getElementById("overlay").classList.add("show")}
 function closeCart(){document.getElementById("overlay").classList.remove("show")}
-function sendOrder(){
+async function sendOrder(){
  if(!count()){alert("Your cart is empty.");return}
  const customer=document.getElementById("customer").value.trim();
  const table=document.getElementById("table").value.trim();
@@ -129,34 +130,73 @@ function sendOrder(){
  const phone=phoneRaw.replace(/[^0-9]/g,"").replace(/^0/,"");
  const note=document.getElementById("note").value.trim();
  const optedIn=document.getElementById("whatsappOptIn").checked;
+ const sendButton=document.querySelector(".send");
  if(!customer||!table||!phoneRaw){alert("Please enter your name, table number and WhatsApp number.");return}
  const normalizedPhone=(phone.length===10?"91"+phone:phone);
  if(normalizedPhone.length<11||normalizedPhone.length>15){alert("Please enter a valid WhatsApp number with country code if needed.");return}
- const orderItems=Object.values(cart).map(x=>"• "+x.name+" × "+x.qty+" — "+money(x.price*x.qty)).join("\n");
- const parts=[
-  "*CRAVE & SIP ORDER*",
-  "",
-  "Customer Name: "+customer,
-  "Table Number: "+table,
-  "Customer Phone Number: +"+normalizedPhone,
-  "Other Suggestions: "+(note||"None"),
-  "",
-  "*ORDERED ITEMS*",
-  orderItems,
-  "",
-  "*TOTAL BILL: "+money(total())+"*",
-  ""
- ];
- const message=parts.join("\n");
- const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
- window.open(url,"_blank");
- if(ORDER_API_URL && optedIn){
-  fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer,phone:normalizedPhone,table,note,items:Object.values(cart).map(x=>({name:x.name,quantity:x.qty,price:x.price})),total:total(),consent:true})})
-   .then(r=>{if(!r.ok)throw new Error("API request failed");return r.json()})
-   .then(()=>{document.getElementById("orderHint").textContent="Order opened in WhatsApp. Thank-you message request submitted."})
-   .catch(()=>{document.getElementById("orderHint").textContent="Order opened in WhatsApp, but automatic confirmation could not be sent. Please contact the cafe."});
- }else{
-  document.getElementById("orderHint").textContent=optedIn?"Order opened in WhatsApp. Automatic thank-you messaging is not activated yet.":"Order opened in WhatsApp. You did not opt in to WhatsApp updates.";
+
+ const items=Object.values(cart).map(x=>({
+  item_name:x.name,
+  quantity:x.qty,
+  unit_price:x.price
+ }));
+ const payload={
+  customer_name:customer,
+  customer_phone:normalizedPhone,
+  table_number:table,
+  payment_method:"pay_at_cafe",
+  consent_whatsapp:optedIn,
+  subtotal:total(),
+  items
+ };
+
+ sendButton.disabled=true;
+ sendButton.textContent="SAVING ORDER...";
+ document.getElementById("orderHint").textContent="Saving your order securely. Please wait...";
+ const whatsappWindow=window.open("about:blank","_blank");
+
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/place_cafe_order",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_PUBLISHABLE_KEY,
+    "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
+   },
+   body:JSON.stringify({order_data:payload})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.message||result.details||result.hint||"Could not save the order.");
+  if(!result||!result.success||!result.tracking_code)throw new Error("The database did not return an order tracking code.");
+
+  const orderItems=Object.values(cart).map(x=>"• "+x.name+" × "+x.qty+" — "+money(x.price*x.qty)).join("\n");
+  const parts=[
+   "*CRAVE & SIP ORDER*",
+   "",
+   "Order Tracking Code: "+result.tracking_code,
+   "Customer Name: "+customer,
+   "Table Number: "+table,
+   "Customer Phone Number: +"+normalizedPhone,
+   "Other Suggestions: "+(note||"None"),
+   "",
+   "*ORDERED ITEMS*",
+   orderItems,
+   "",
+   "*TOTAL BILL: "+money(total())+"*",
+   ""
+  ];
+  const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(parts.join("\n"));
+  if(whatsappWindow){whatsappWindow.location.href=url;}
+  else{window.location.href=url;}
+
+  document.getElementById("orderHint").textContent="Order saved successfully! Tracking code: "+result.tracking_code+". WhatsApp is opening to send the order to the cafe.";
+ }catch(error){
+  if(whatsappWindow)whatsappWindow.close();
+  document.getElementById("orderHint").textContent="Order was not saved: "+error.message+" Please try again or contact the cafe.";
+  alert("Order could not be saved. "+error.message);
+ }finally{
+  sendButton.disabled=false;
+  sendButton.textContent="SEND ORDER ON WHATSAPP";
  }
 }
 render();updateCart();
