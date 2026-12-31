@@ -394,7 +394,7 @@ async function loadOwnerSalesSummary(){
   const active=rows.filter(function(order){return order.status!=="cancelled";});
   const value=active.reduce(function(sum,order){return sum+(Number(order.subtotal)||0);},0);
   const served=active.filter(function(order){return order.status==="served"||order.status==="customer_left";}).length;
-  const pending=active.filter(function(order){return !["customer_left","cancelled"].includes(order.status);}).length;
+  const pending=active.filter(function(order){return !["served","customer_left","cancelled"].includes(order.status);}).length;
   const paid=active.filter(function(order){return order.payment_status==="paid";}).length;
   panel.innerHTML='<div class="owner-item"><div><strong>Orders today</strong><small>All statuses, including cancelled</small></div><strong>'+rows.length+'</strong></div>'+
    '<div class="owner-item"><div><strong>Today\'s order value</strong><small>Excludes cancelled orders</small></div><strong>'+money(value)+'</strong></div>'+
@@ -514,6 +514,7 @@ async function saveOrderStatus(button){
   await loadOwnerOrders();
   await loadOwnerTableStatus();
   await loadOwnerSalesSummary();
+  await loadOwnerWeeklyReport();
  }catch(error){document.getElementById("ownerMessage").textContent=error.message;}
  finally{button.disabled=false;button.textContent="SAVE STATUS";}
 }
