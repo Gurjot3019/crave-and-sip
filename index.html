@@ -733,7 +733,7 @@ async function sendOrder(){
   table_number:table,
   payment_method:"pay_at_cafe",
   consent_whatsapp:optedIn,
-  subtotal:discountedTotal(),
+  offer_id:selectedOffer()?.id||null,
   items
  };
 
@@ -769,9 +769,9 @@ async function sendOrder(){
    "*ORDERED ITEMS*",
    orderItems,
    "",
-   "Subtotal: "+money(total()),
-   "Offer Discount: -"+money(offerDiscount()),
-   "*TOTAL BILL: "+money(discountedTotal())+"*",
+   "Subtotal: "+money(Number(result.subtotal)||0),
+   "Offer Discount: -"+money(Number(result.discount)||0),
+   "*TOTAL BILL: "+money(Number(result.total)||0)+"*",
    ""
   ];
   const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(parts.join("\n"));
