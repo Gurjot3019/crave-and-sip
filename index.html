@@ -721,6 +721,11 @@ async function sendOrder(){
  }
 }
 render();updateCart();refreshMenuAvailability();loadPublicReviews();loadPublicOffers();loadAvailableTables();
+// Keep the owner dashboard table availability fresh while it is open.
+setInterval(function(){
+ const dashboard=document.getElementById("ownerDashboard");
+ if(ownerAccessToken&&dashboard&&dashboard.style.display!=="none")loadOwnerTableStatus();
+},15000);
 const qrTable=new URLSearchParams(window.location.search).get("table");
 if(qrTable){const notice=document.getElementById("tableNotice");notice.textContent="QR opened for Table "+qrTable+". Please select it if it is still available.";notice.style.display="block";loadAvailableTables(qrTable);}
 </script>
