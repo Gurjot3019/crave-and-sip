@@ -74,7 +74,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive WhatsApp order updates from Crave & Sip when available.</label>
 <button class="send" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button><p class="hint" id="orderHint">Your order will open in WhatsApp. Automatic customer messages will work after the secure API setup is activated.</p>
 </div></div>
-<div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerMenuList" class="owner-list"></div><button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
+<div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
 <script>
 const WHATSAPP_NUMBER="919053352413";
 // Supabase public browser configuration. Publishable keys are designed for client-side use.
@@ -212,14 +212,24 @@ async function ownerLogin(){
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
 async function loadOwnerMenu(){
- const list=document.getElementById("ownerMenuList");list.innerHTML="";
+ const list=document.getElementById("ownerMenuList");list.innerHTML="Loading menu items...";
  try{
   const response=await fetch(SUPABASE_URL+"/rest/v1/menu_items?select=id,name,category,available&order=category,name",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
   const items=await response.json();if(!response.ok)throw new Error(items.message||"Could not load menu items.");
+  const available=items.filter(function(item){return item.available===true;}).length;
+  const sold=items.length-available;
+  document.getElementById("ownerStats").textContent="Total: "+items.length+" items  •  Available: "+available+"  •  Sold out: "+sold;
   if(!items.length){list.textContent="No database menu items found.";return;}
-  list.innerHTML=items.map(function(item){return '<div class="owner-item"><div><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category||"Menu")+'</small></div><button class="owner-toggle '+(item.available?"on":"off")+'" data-item-id="'+escapeHtml(item.id)+'" data-available="'+(item.available?"true":"false")+'" onclick="toggleMenuAvailability(this)">'+(item.available?"AVAILABLE":"SOLD OUT")+'</button></div>';}).join("");
-  document.getElementById("ownerMessage").textContent="Loaded "+items.length+" database menu items.";
- }catch(error){document.getElementById("ownerMessage").textContent=error.message;}
+  list.innerHTML=items.map(function(item){return '<div class="owner-item" data-search="'+escapeHtml((item.name+" "+(item.category||"")).toLowerCase())+'"><div><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category||"Menu")+'</small></div><button class="owner-toggle '+(item.available?"on":"off")+'" data-item-id="'+escapeHtml(item.id)+'" data-available="'+(item.available?"true":"false")+'" onclick="toggleMenuAvailability(this)">'+(item.available?"AVAILABLE":"SOLD OUT")+'</button></div>';}).join("");
+  document.getElementById("ownerMessage").textContent="Menu loaded successfully.";
+  filterOwnerMenu();
+ }catch(error){list.textContent="Could not load menu items.";document.getElementById("ownerMessage").textContent=error.message;}
+}
+function filterOwnerMenu(){
+ const query=(document.getElementById("ownerSearch")?.value||"").trim().toLowerCase();
+ document.querySelectorAll("#ownerMenuList .owner-item").forEach(function(item){
+  item.style.display=item.dataset.search.includes(query)?"":"none";
+ });
 }
 async function toggleMenuAvailability(button){
  const id=button.dataset.itemId;const next=button.dataset.available!=="true";button.disabled=true;
