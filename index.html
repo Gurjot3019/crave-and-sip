@@ -32,6 +32,15 @@ main{max-width:850px;margin:auto;padding:8px 14px 115px}.section-title{font-size
 .overlay{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:flex-end;justify-content:center}.overlay.show{display:flex}.modal{background:var(--cream);width:100%;max-width:600px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal h2{margin:0 0 14px}.close{border:0;background:#eee1d5;border-radius:50%;width:32px;height:32px;font-size:20px;cursor:pointer}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.cart-row strong{white-space:nowrap}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;padding:15px 0}
 input,textarea{width:100%;padding:12px;border:1px solid #d9cabc;border-radius:9px;margin:6px 0 12px;font:inherit;background:white}label{font-size:12px;font-weight:700}.send{width:100%;background:#168b4b;color:white;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px;cursor:pointer}.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:10px}
 footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
+.tracking{max-width:850px;margin:12px auto 22px;padding:0 14px}
+.tracking-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 7px 22px #3823130d}
+.tracking-card h2{font-size:19px;margin:0 0 6px}
+.tracking-card p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.track-btn{width:100%;background:var(--brown);color:#fff;border:0;border-radius:10px;padding:13px;font-weight:900;cursor:pointer}
+.track-result{display:none;margin-top:13px;padding:13px;border-radius:11px;background:#f8f2eb;font-size:13px;line-height:1.6}
+.track-status{display:inline-block;padding:5px 10px;border-radius:20px;background:#f4b41a;color:var(--brown);font-weight:900;text-transform:capitalize}
+.track-items{margin:8px 0 0;padding-left:18px}
+
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center}.modal{border-radius:18px}.tabs{justify-content:center;top:76px}}
 @media(max-width:360px){.menu-grid{grid-template-columns:1fr}.brand{font-size:23px}}
 </style>
@@ -40,6 +49,18 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <header><div class="brand">CRAVE <span>&</span> SIP</div><p>SCAN • SELECT • ORDER AT YOUR TABLE</p></header>
 <section class="hero"><h1>Good Food. Great Moments.</h1><p>Explore our menu and send your order directly to WhatsApp.</p></section>
 <nav class="tabs" id="tabs"></nav>
+<section class="tracking">
+ <div class="tracking-card">
+  <h2>Track Your Order 📦</h2>
+  <p>Enter the tracking code from your order confirmation and your mobile number.</p>
+  <label for="trackingCode">Order tracking code</label>
+  <input id="trackingCode" placeholder="e.g. CS-1A2B3C4D" autocomplete="off">
+  <label for="trackingPhone">Mobile number used for the order</label>
+  <input id="trackingPhone" type="tel" inputmode="tel" placeholder="10-digit mobile number">
+  <button class="track-btn" id="trackButton" onclick="trackOrder()">TRACK MY ORDER</button>
+  <div class="track-result" id="trackResult" aria-live="polite"></div>
+ </div>
+</section>
 <main id="menu"></main>
 <footer>Thank you for choosing Crave & Sip ❤️</footer>
 <div class="cartbar"><div><strong id="cartCount">0 items</strong><small id="cartTotal">Total: ₹0</small></div><button onclick="openCart()">VIEW CART →</button></div>
@@ -122,7 +143,51 @@ function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
 function updateCart(){document.getElementById("cartCount").textContent=count()+" items";document.getElementById("cartTotal").textContent="Total: "+money(total())}
 function openCart(){if(!count()){alert("Please add an item to your cart first.");return}document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");document.getElementById("modalTotal").textContent=money(total());document.getElementById("overlay").classList.add("show")}
 function closeCart(){document.getElementById("overlay").classList.remove("show")}
-async function sendOrder(){
+async async function trackOrder(){
+ const code=document.getElementById("trackingCode").value.trim();
+ const rawPhone=document.getElementById("trackingPhone").value.trim();
+ const digits=rawPhone.replace(/[^0-9]/g,"").replace(/^0/,"");
+ const phone=digits.length===10?"91"+digits:digits;
+ const resultBox=document.getElementById("trackResult");
+ const button=document.getElementById("trackButton");
+ if(!code||!rawPhone){alert("Please enter your tracking code and mobile number.");return}
+ if(phone.length<11||phone.length>15){alert("Please enter a valid mobile number.");return}
+ button.disabled=true;
+ button.textContent="CHECKING...";
+ resultBox.style.display="block";
+ resultBox.textContent="Looking up your order...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/track_cafe_order",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_PUBLISHABLE_KEY,
+    "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
+   },
+   body:JSON.stringify({p_tracking_code:code,p_customer_phone:phone})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.message||data.details||"Tracking request failed.");
+  if(!data||!data.tracking_code){
+   resultBox.textContent=(data&&data.message)||"Order not found. Please check your tracking code and phone number.";
+   return;
+  }
+  const status=String(data.status||"received").replace(/_/g," ");
+  const items=Array.isArray(data.items)?data.items:[];
+  resultBox.innerHTML="<strong>Order found!</strong><br>Tracking code: "+escapeHtml(data.tracking_code)+
+   "<br>Status: <span class='track-status'>"+escapeHtml(status)+"</span>"+
+   (items.length?"<br><strong>Items</strong><ul class='track-items'>"+items.map(x=>"<li>"+escapeHtml(x.name)+" × "+escapeHtml(String(x.quantity))+"</li>").join("")+"</ul>":"");
+ }catch(error){
+  resultBox.textContent="Could not check your order: "+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="TRACK MY ORDER";
+ }
+}
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function sendOrder(){
  if(!count()){alert("Your cart is empty.");return}
  const customer=document.getElementById("customer").value.trim();
  const table=document.getElementById("table").value.trim();
