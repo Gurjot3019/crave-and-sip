@@ -103,6 +103,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><div class="modal">
 <div class="modal-head"><h2>Your Order</h2><button class="close" onclick="closeCart()">×</button></div>
 <div id="cartItems"></div><button type="button" onclick="clearCart()" style="display:block;margin:10px 0 14px auto;border:1px solid #d8c7b7;background:#fff;color:#8b3328;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer">CLEAR CART</button><label for="cartOfferSelect" style="display:block;margin:14px 0 5px;font-weight:700">Apply an offer (optional)</label><select id="cartOfferSelect" onchange="updateCartTotals()" style="width:100%;padding:11px;border:1px solid #d9cabc;border-radius:9px;background:white"><option value="">No offer selected</option></select><div style="display:flex;justify-content:space-between;margin-top:12px"><span>Subtotal</span><strong id="modalSubtotal">₹0</strong></div><div style="display:flex;justify-content:space-between;margin-top:6px;color:#16804a"><span>Offer discount</span><strong id="modalDiscount">−₹0</strong></div><div class="total"><span>Total</span><span id="modalTotal">₹0</span></div>
+<label for="paymentMethod" style="display:block;margin:4px 0 7px">Choose payment method</label><select id="paymentMethod" onchange="updatePaymentInstructions()" style="width:100%;padding:12px;border:1px solid #d9cabc;border-radius:9px;margin:0 0 10px;background:white"><option value="pay_at_cafe">Pay at Café Counter (Cash)</option><option value="online">Pay Online (UPI)</option></select><div id="paymentInstructions" style="display:none;background:#f8f2eb;border:1px solid #eadfd3;border-radius:10px;padding:12px;margin:0 0 12px;font-size:12px;line-height:1.55"></div>
 <label for="customer">Your name</label><input id="customer" placeholder="Enter your name">
 <label for="table">Choose an available table</label><select id="table" required style="width:100%;padding:12px;border:1px solid #d9cabc;border-radius:9px;margin:6px 0 12px;background:white"><option value="">Loading available tables...</option></select><p id="tableAvailabilityMessage" class="hint" style="margin:0 0 10px">Only currently available tables are shown.</p>
 <label for="phone">Your WhatsApp number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number">
@@ -277,8 +278,9 @@ function selectedOffer(){const id=document.getElementById("cartOfferSelect")?.va
 function offerDiscount(){const offer=selectedOffer();if(!offer)return 0;const value=Number(offer.discount_value)||0;const raw=offer.discount_type==="percentage"?total()*value/100:value;return Math.min(total(),Math.max(0,raw))}
 function discountedTotal(){return Math.max(0,total()-offerDiscount())}
 function updateCartTotals(){const subtotal=total(),discount=offerDiscount();const sub=document.getElementById("modalSubtotal"),disc=document.getElementById("modalDiscount"),grand=document.getElementById("modalTotal");if(sub)sub.textContent=money(subtotal);if(disc)disc.textContent="−"+money(discount);if(grand)grand.textContent=money(discountedTotal());document.getElementById("cartTotal").textContent="Total: "+money(discountedTotal())}
+function updatePaymentInstructions(){const method=document.getElementById("paymentMethod")?.value||"pay_at_cafe";const box=document.getElementById("paymentInstructions");if(!box)return;if(method==="online"){box.style.display="block";box.innerHTML="<strong>UPI Payment</strong><br>UPI ID: <strong>gurjotsingh2644@oksbi</strong><br>After placing your order, pay the exact total using any UPI app. Please show the payment confirmation to café staff. Online payments are confirmed manually.";}else{box.style.display="block";box.innerHTML="<strong>Cash payment</strong><br>Please pay your bill at the Crave &amp; Sip café counter."}}
 function updateCart(){document.getElementById("cartCount").textContent=count()+" items";updateCartTotals()}
-function openCart(){if(!count()){alert("Please add an item to your cart first.");return}loadAvailableTables(document.getElementById("table")?.value||new URLSearchParams(window.location.search).get("table")||"");document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");const select=document.getElementById("cartOfferSelect");const previous=select.value;select.innerHTML='<option value="">No offer selected</option>'+publicOffers.map(o=>'<option value="'+escapeHtml(o.id)+'">'+escapeHtml(o.title)+" — "+escapeHtml(formatOfferDiscount(o))+'</option>').join("");if(publicOffers.some(o=>o.id===previous))select.value=previous;updateCartTotals();document.getElementById("overlay").classList.add("show")}
+function openCart(){if(!count()){alert("Please add an item to your cart first.");return}loadAvailableTables(document.getElementById("table")?.value||new URLSearchParams(window.location.search).get("table")||"");document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");const select=document.getElementById("cartOfferSelect");const previous=select.value;select.innerHTML='<option value="">No offer selected</option>'+publicOffers.map(o=>'<option value="'+escapeHtml(o.id)+'">'+escapeHtml(o.title)+" — "+escapeHtml(formatOfferDiscount(o))+'</option>').join("");if(publicOffers.some(o=>o.id===previous))select.value=previous;updateCartTotals();updatePaymentInstructions();document.getElementById("overlay").classList.add("show")}
 function clearCart(){if(!count())return;if(!confirm("Are you sure you want to remove all items from your cart?"))return;Object.keys(cart).forEach(id=>delete cart[id]);render();updateCart();const offer=document.getElementById("cartOfferSelect");if(offer)offer.value="";closeCart()}
 function closeCart(){document.getElementById("overlay").classList.remove("show")}
 let trackingRefreshTimer=null;
@@ -751,6 +753,7 @@ async function sendOrder(){
  const phone=phoneRaw.replace(/[^0-9]/g,"").replace(/^0/,"");
  const note=document.getElementById("note").value.trim();
  const optedIn=document.getElementById("whatsappOptIn").checked;
+ const paymentMethod=document.getElementById("paymentMethod")?.value||"pay_at_cafe";
  const sendButton=document.querySelector(".send");
  if(!customer||!table||!phoneRaw){alert("Please enter your name, table number and WhatsApp number.");return}
  const normalizedPhone=(phone.length===10?"91"+phone:phone);
@@ -785,7 +788,7 @@ async function sendOrder(){
     "apikey":SUPABASE_PUBLISHABLE_KEY,
     "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
    },
-   body:JSON.stringify({order_data:payload})
+   body:JSON.stringify({order_data:payload,requested_payment_method:paymentMethod})
   });
   const result=await response.json();
   if(!response.ok)throw new Error(result.message||result.details||result.hint||"Could not save the order.");
@@ -800,6 +803,7 @@ async function sendOrder(){
    "Customer Name: "+customer,
    "Table Number: "+table,
    "Customer Phone Number: +"+normalizedPhone,
+   "Payment Method: "+(paymentMethod==="online"?"ONLINE UPI — "+ "gurjotsingh2644@oksbi":"PAY AT CAFE COUNTER (CASH)"),
    "Other Suggestions: "+(note||"None"),
    "",
    "*ORDERED ITEMS*",
@@ -820,7 +824,7 @@ async function sendOrder(){
   const offerSelect=document.getElementById("cartOfferSelect");
   if(offerSelect)offerSelect.value="";
   closeCart();
-  document.getElementById("orderHint").textContent="Order saved successfully! Tracking code: "+result.tracking_code+". Your cart has been cleared. WhatsApp is opening to send the order to the cafe.";
+  document.getElementById("orderHint").textContent="Order saved successfully! Tracking code: "+result.tracking_code+". "+(paymentMethod==="online"?"Please pay "+money(Number(result.total)||0)+" to UPI ID gurjotsingh2644@oksbi and show the payment confirmation to café staff. ":"Please pay at the café counter. ")+"WhatsApp is opening to send the order to the cafe.";
  }catch(error){
   if(whatsappWindow)whatsappWindow.close();
   document.getElementById("orderHint").textContent="Order was not saved: "+error.message+" Please try again or contact the cafe.";
