@@ -108,6 +108,11 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div class="owner-orders-head"><h3>Customer Reviews</h3><button type="button" onclick="loadOwnerReviews()">↻ Refresh reviews</button></div>
 <p class="owner-sub">Approve reviews to show them publicly, or hide them.</p>
 <div id="ownerReviewsList" class="owner-list"></div>
+<div class="owner-orders-head"><h3>Loyalty Rewards</h3><button type="button" onclick="loadOwnerLoyalty()">↻ Refresh points</button></div>
+<p class="owner-sub">Customer reward balances. Earn 1 point for every ₹10 spent on served orders.</p>
+<div id="ownerLoyaltyStats" class="owner-sub">Loading loyalty accounts...</div>
+<input id="ownerLoyaltySearch" type="search" placeholder="Search customer name or phone..." oninput="filterOwnerLoyalty()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px">
+<div id="ownerLoyaltyList" class="owner-list"></div>
 <button class="owner-action owner-logout" onclick="ownerLogout()">LOG OUT</button></div><p class="owner-message" id="ownerMessage" aria-live="polite"></p></div></div>
 <script>
 const WHATSAPP_NUMBER="919053352413";
@@ -241,7 +246,7 @@ async function ownerLogin(){
   const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
   const isAdmin=await check.json();
   if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
-  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerOrders();await loadOwnerReviews();
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();
  }catch(error){message.textContent=error.message;}
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
@@ -335,6 +340,33 @@ async function refreshMenuAvailability(){
 function ownerLogout(){ownerAccessToken=null;document.getElementById("ownerOrdersList").innerHTML="";document.getElementById("ownerLogin").style.display="block";document.getElementById("ownerDashboard").style.display="none";document.getElementById("ownerPassword").value="";document.getElementById("ownerMessage").textContent="You are logged out.";}
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+async function loadOwnerLoyalty(){
+ const list=document.getElementById("ownerLoyaltyList");
+ const stats=document.getElementById("ownerLoyaltyStats");
+ if(!list||!ownerAccessToken)return;
+ list.textContent="Loading loyalty accounts...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/loyalty_accounts?select=phone,customer_name,points,updated_at&order=points.desc",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+  const rows=await response.json();
+  if(!response.ok)throw new Error(rows.message||"Could not load loyalty accounts. Check admin read permission.");
+  stats.textContent="Total customers: "+rows.length+"  •  Total points: "+rows.reduce(function(sum,item){return sum+(Number(item.points)||0);},0);
+  if(!rows.length){list.textContent="No loyalty points earned yet. Points will appear when an order is marked SERVED.";return;}
+  list.innerHTML=rows.map(function(item){
+   const name=escapeHtml(item.customer_name||"Customer");
+   const phone=escapeHtml(item.phone||"—");
+   const points=Number(item.points)||0;
+   const search=(String(item.customer_name||"")+" "+String(item.phone||"")).toLowerCase();
+   return '<div class="owner-item loyalty-entry" data-search="'+escapeHtml(search)+'"><div><strong>'+name+'</strong><small>'+phone+'</small></div><span class="owner-toggle on">'+points+' POINTS</span></div>';
+  }).join("");
+ }catch(error){list.textContent="Could not load loyalty accounts: "+error.message;stats.textContent="Loyalty data unavailable.";}
+}
+function filterOwnerLoyalty(){
+ const query=(document.getElementById("ownerLoyaltySearch")?.value||"").trim().toLowerCase();
+ document.querySelectorAll("#ownerLoyaltyList .loyalty-entry").forEach(function(item){
+  item.style.display=item.dataset.search.includes(query)?"":"none";
+ });
 }
 
 async function loadPublicReviews(){
