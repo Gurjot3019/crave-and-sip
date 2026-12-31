@@ -501,24 +501,9 @@ async function loadOwnerOrders(silent=false){
    const stamp=order.created_at?new Date(order.created_at).toLocaleString():"";
    const items=itemMap[order.id]||[];
    const itemHtml=items.length?'<div class="owner-order-items"><strong>Ordered items</strong>'+items.map(function(item){return '<div>'+escapeHtml(item.item_name||"Item")+' × '+escapeHtml(String(item.quantity||1))+' <span>'+money((Number(item.unit_price)||0)*(Number(item.quantity)||1))+'</span>'+(item.customizations&&item.customizations.note?'<small>Note: '+escapeHtml(item.customizations.note)+'</small>':'')+'</div>';}).join("")+'</div>':'<div class="owner-order-meta">Order items not available to display.</div>';
-   return '<div class="owner-order" data-status="'+escapeHtml(current)+'" data-search="'+escapeHtml((String(order.tracking_code||"")+" "+String(order.customer_name||"")+" "+String(order.customer_phone||"")+" "+String(order.table_number||"")).toLowerCase())+'"><div class="owner-order-top"><div><strong>'+escapeHtml(order.tracking_code||"Order")+'</strong><small>'+escapeHtml(order.customer_name||"Customer")+' • Table '+escapeHtml(order.table_number||"—")+'</small></div><span class="track-status">'+escapeHtml(current.replace(/_/g," "))+'</span></div><div class="owner-order-meta">Phone: '+escapeHtml(order.customer_phone||"—")+'<br>Total: '+money(Number(order.subtotal)||0)+'<br>'+escapeHtml(stamp)+'</div>'+itemHtml+'<div class="owner-order-actions"><select aria-label="Order status" id="order-status-'+escapeHtml(order.id)+'">'+orderStatuses.map(function(s){return '<option value="'+s+'" '+(s===current?"selected":"")+'>'+s.replace(/_/g," ")+'</option>';}).join("")+'</select><button type="button" class="copy-order-details" data-code="'+escapeHtml(order.tracking_code||"")+'" data-phone="'+escapeHtml(order.customer_phone||"")+'" onclick="copyOwnerTrackingDetails(this)">COPY TRACKING</button><button type="button" data-order-id="'+escapeHtml(order.id)+'" onclick="saveOrderStatus(this)">SAVE STATUS</button></div></div>';
+   return '<div class="owner-order" data-status="'+escapeHtml(current)+'" data-search="'+escapeHtml((String(order.tracking_code||"")+" "+String(order.customer_name||"")+" "+String(order.customer_phone||"")+" "+String(order.table_number||"")).toLowerCase())+'"><div class="owner-order-top"><div><strong>'+escapeHtml(order.tracking_code||"Order")+'</strong><small>'+escapeHtml(order.customer_name||"Customer")+' • Table '+escapeHtml(order.table_number||"—")+'</small></div><span class="track-status">'+escapeHtml(current.replace(/_/g," "))+'</span></div><div class="owner-order-meta">Phone: '+escapeHtml(order.customer_phone||"—")+'<br>Total: '+money(Number(order.subtotal)||0)+'<br>'+escapeHtml(stamp)+'</div>'+itemHtml+'<div class="owner-order-actions"><select aria-label="Order status" id="order-status-'+escapeHtml(order.id)+'">'+orderStatuses.map(function(s){return '<option value="'+s+'" '+(s===current?"selected":"")+'>'+s.replace(/_/g," ")+'</option>';}).join("")+'</select><button type="button" data-order-id="'+escapeHtml(order.id)+'" onclick="saveOrderStatus(this)">SAVE STATUS</button></div></div>';
   }).join("");
  }catch(error){if(!silent){list.textContent="Could not load recent orders.";document.getElementById("ownerMessage").textContent=error.message;}}
-}
-function copyOwnerTrackingDetails(button){
- const code=button.dataset.code||"";
- const phone=button.dataset.phone||"";
- const details="Crave & Sip Order Tracking\\nTracking Code: "+code+"\\nMobile Number: "+phone;
- const fallback=function(){
-  const field=document.createElement("textarea");field.value=details;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
-  let copied=false;try{copied=document.execCommand("copy");}catch(error){}
-  field.remove();return copied;
- };
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(details).then(function(){document.getElementById("ownerMessage").textContent="Tracking code and mobile number copied.";}).catch(function(){document.getElementById("ownerMessage").textContent=fallback()?"Tracking details copied.":"Could not copy tracking details.";});
- }else{
-  document.getElementById("ownerMessage").textContent=fallback()?"Tracking details copied.":"Could not copy tracking details.";
- }
 }
 function filterOwnerOrders(){
  const query=(document.getElementById("ownerOrderSearch")?.value||"").trim().toLowerCase();
