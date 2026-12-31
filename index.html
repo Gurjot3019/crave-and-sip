@@ -101,7 +101,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div class="modal-head"><h2>Your Order</h2><button class="close" onclick="closeCart()">×</button></div>
 <div id="cartItems"></div><label for="cartOfferSelect" style="display:block;margin:14px 0 5px;font-weight:700">Apply an offer (optional)</label><select id="cartOfferSelect" onchange="updateCartTotals()" style="width:100%;padding:11px;border:1px solid #d9cabc;border-radius:9px;background:white"><option value="">No offer selected</option></select><div style="display:flex;justify-content:space-between;margin-top:12px"><span>Subtotal</span><strong id="modalSubtotal">₹0</strong></div><div style="display:flex;justify-content:space-between;margin-top:6px;color:#16804a"><span>Offer discount</span><strong id="modalDiscount">−₹0</strong></div><div class="total"><span>Total</span><span id="modalTotal">₹0</span></div>
 <label for="customer">Your name</label><input id="customer" placeholder="Enter your name">
-<label for="table">Table number</label><input id="table" placeholder="e.g. 05">
+<label for="table">Choose an available table</label><select id="table" required style="width:100%;padding:12px;border:1px solid #d9cabc;border-radius:9px;margin:6px 0 12px;background:white"><option value="">Loading available tables...</option></select><p id="tableAvailabilityMessage" class="hint" style="margin:0 0 10px">Only currently available tables are shown.</p>
 <label for="phone">Your WhatsApp number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number">
 <label for="note">Special instructions (optional)</label><textarea id="note" rows="2" placeholder="Less spicy, no onion..."></textarea>
 <label style="display:flex;gap:9px;align-items:flex-start;font-weight:500;line-height:1.45;margin:2px 0 12px"><input id="whatsappOptIn" type="checkbox" style="width:auto;margin:2px 0 0"> I agree to receive WhatsApp order updates from Crave & Sip when available.</label>
@@ -570,6 +570,34 @@ async function setReviewStatus(button){
  }catch(error){document.getElementById("ownerMessage").textContent=error.message;button.disabled=false;}
 }
 
+async function loadAvailableTables(preferredTable){
+ const select=document.getElementById("table");
+ const message=document.getElementById("tableAvailabilityMessage");
+ if(!select)return;
+ select.innerHTML='<option value="">Loading available tables...</option>';
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/cafe_tables?select=table_number&active=eq.true&status=eq.available&order=table_number.asc",{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
+  const rows=await response.json();
+  if(!response.ok)throw new Error(rows.message||"Could not load available tables.");
+  select.innerHTML='<option value="">Select your table</option>';
+  rows.forEach(function(row){
+   const option=document.createElement("option");
+   option.value=row.table_number;
+   option.textContent="Table "+row.table_number+" — AVAILABLE";
+   select.appendChild(option);
+  });
+  if(preferredTable&&rows.some(function(row){return row.table_number===preferredTable;}))select.value=preferredTable;
+  if(!rows.length){
+   select.innerHTML='<option value="">No tables currently available</option>';
+   message.textContent="Sorry, all tables are currently occupied. Please ask our staff for help.";
+  }else{
+   message.textContent=rows.length+" table(s) currently available. Availability is checked again when you place the order.";
+  }
+ }catch(error){
+  select.innerHTML='<option value="">Tables unavailable</option>';
+  message.textContent="Could not load tables: "+error.message;
+ }
+}
 async function sendOrder(){
  if(!count()){alert("Your cart is empty.");return}
  const customer=document.getElementById("customer").value.trim();
@@ -650,9 +678,9 @@ async function sendOrder(){
   sendButton.textContent="SEND ORDER ON WHATSAPP";
  }
 }
-render();updateCart();refreshMenuAvailability();loadPublicReviews();loadPublicOffers();
+render();updateCart();refreshMenuAvailability();loadPublicReviews();loadPublicOffers();loadAvailableTables();
 const qrTable=new URLSearchParams(window.location.search).get("table");
-if(qrTable){const tableInput=document.getElementById("table");tableInput.value=qrTable;tableInput.readOnly=true;tableInput.style.background="#f4eee7";const notice=document.getElementById("tableNotice");notice.textContent="You are ordering for Table "+qrTable;notice.style.display="block";}
+if(qrTable){const notice=document.getElementById("tableNotice");notice.textContent="QR opened for Table "+qrTable+". Please select it if it is still available.";notice.style.display="block";loadAvailableTables(qrTable);}
 </script>
 </body>
 </html>
