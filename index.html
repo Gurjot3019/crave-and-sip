@@ -343,7 +343,7 @@ async function ownerLogin(){
   const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
   const isAdmin=await check.json();
   if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
-  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerTableStatus();await loadOwnerSalesSummary();await loadOwnerWeeklyReport();await loadOwnerOrders();startOwnerOrdersAutoRefresh();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerTableStatus();await loadOwnerSalesSummary();await loadOwnerWeeklyReport();await loadOwnerOrders();startOwnerOrdersAutoRefresh();startOwnerDashboardAutoRefresh();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
  }catch(error){message.textContent=error.message;}
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
@@ -444,6 +444,14 @@ async function loadPublicBestSellers(){
  }catch(error){section.style.display="none";console.warn("Public best sellers unavailable",error);}
 }
 let ownerOrdersRefreshTimer=null;
+let ownerDashboardRefreshTimer=null;
+function startOwnerDashboardAutoRefresh(){
+ if(ownerDashboardRefreshTimer)clearInterval(ownerDashboardRefreshTimer);
+ ownerDashboardRefreshTimer=setInterval(function(){
+  if(!ownerAccessToken||document.getElementById('ownerDashboard').style.display==='none')return;
+  loadOwnerTableStatus();loadOwnerSalesSummary();loadOwnerWeeklyReport();
+ },60000);
+}
 function startOwnerOrdersAutoRefresh(){
  if(ownerOrdersRefreshTimer)clearInterval(ownerOrdersRefreshTimer);
  ownerOrdersRefreshTimer=setInterval(function(){
@@ -527,7 +535,7 @@ async function refreshMenuAvailability(){
   });
  }catch(error){console.error("Availability refresh failed",error);}
 }
-function ownerLogout(){if(ownerOrdersRefreshTimer){clearInterval(ownerOrdersRefreshTimer);ownerOrdersRefreshTimer=null;}ownerAccessToken=null;document.getElementById("ownerOrdersList").innerHTML="";document.getElementById("ownerLogin").style.display="block";document.getElementById("ownerDashboard").style.display="none";document.getElementById("ownerPassword").value="";document.getElementById("ownerMessage").textContent="You are logged out.";}
+function ownerLogout(){if(ownerOrdersRefreshTimer){clearInterval(ownerOrdersRefreshTimer);ownerOrdersRefreshTimer=null;}if(ownerDashboardRefreshTimer){clearInterval(ownerDashboardRefreshTimer);ownerDashboardRefreshTimer=null;}ownerAccessToken=null;document.getElementById("ownerOrdersList").innerHTML="";document.getElementById("ownerLogin").style.display="block";document.getElementById("ownerDashboard").style.display="none";document.getElementById("ownerPassword").value="";document.getElementById("ownerMessage").textContent="You are logged out.";}
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
