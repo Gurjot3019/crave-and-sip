@@ -109,6 +109,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 </div></div>
 <div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><div class="owner-orders-head"><h3>Live Table Status</h3><button type="button" onclick="loadOwnerTableStatus()">↻ Refresh tables</button></div><p class="owner-sub">See which tables are occupied and which are free. A table becomes available automatically when its order is marked SERVED or CANCELLED.</p><div id="ownerTableStats" class="owner-sub">Loading table status...</div><div id="ownerTableList" class="owner-list"></div>
 <div class="owner-orders-head"><h3>Today's Sales Overview</h3><button type="button" onclick="loadOwnerSalesSummary()">↻ Refresh sales</button></div><p class="owner-sub">Today's orders and order value. Cancelled orders are excluded from the value; this is not a payment-settlement total.</p><div id="ownerSalesSummary" class="owner-list"><div class="owner-item">Loading today's sales...</div></div>
+<div class="owner-orders-head"><h3>7-Day Performance</h3><button type="button" onclick="loadOwnerWeeklyReport()">↻ Refresh report</button></div><p class="owner-sub">Daily order value for the last 7 days and the most ordered menu items. Cancelled orders are excluded from order value; figures are not payment-settlement totals.</p><div id="ownerWeeklyReport" class="owner-list"><div class="owner-item">Loading 7-day report...</div></div>
 <div class="owner-orders-head"><h3>Recent Orders</h3><button type="button" onclick="loadOwnerOrders()">↻ Refresh orders</button></div><p class="owner-sub">Review incoming orders and update their preparation status.</p><div id="ownerOrdersList" class="owner-list"></div>
 <div class="owner-orders-head"><h3>Customer Reviews</h3><button type="button" onclick="loadOwnerReviews()">↻ Refresh reviews</button></div>
 <p class="owner-sub">Approve reviews to show them publicly, or hide them.</p>
@@ -336,7 +337,7 @@ async function ownerLogin(){
   const check=await fetch(SUPABASE_URL+"/rest/v1/rpc/is_cafe_admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken},body:"{}"});
   const isAdmin=await check.json();
   if(!check.ok||isAdmin!==true){ownerAccessToken=null;throw new Error("This account is not approved as a Crave & Sip owner.");}
-  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerTableStatus();await loadOwnerSalesSummary();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
+  document.getElementById("ownerLogin").style.display="none";document.getElementById("ownerDashboard").style.display="block";document.getElementById("ownerPassword").value="";message.textContent="Welcome! Loading menu availability...";await loadOwnerMenu();await loadOwnerTableStatus();await loadOwnerSalesSummary();await loadOwnerWeeklyReport();await loadOwnerOrders();await loadOwnerReviews();await loadOwnerLoyalty();await loadOwnerOffers();
  }catch(error){message.textContent=error.message;}
  finally{button.disabled=false;button.textContent="SECURE LOGIN";}
 }
@@ -395,6 +396,47 @@ async function loadOwnerSalesSummary(){
    '<div class="owner-item"><div><strong>Pending / in progress</strong><small>Not served or cancelled</small></div><strong>'+pending+'</strong></div>'+
    '<div class="owner-item"><div><strong>Marked paid</strong><small>Payment status recorded as paid</small></div><strong>'+paid+'</strong></div>';
  }catch(error){panel.textContent="Could not load sales summary: "+error.message;}
+}
+async function loadOwnerWeeklyReport(){
+ const panel=document.getElementById("ownerWeeklyReport");
+ if(!panel||!ownerAccessToken)return;
+ panel.innerHTML='<div class="owner-item">Loading 7-day report...</div>';
+ try{
+  const end=new Date();end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
+  const start=new Date(end);start.setDate(start.getDate()-7);
+  const from=encodeURIComponent(start.toISOString());
+  const until=encodeURIComponent(end.toISOString());
+  const url=SUPABASE_URL+"/rest/v1/orders?select=id,status,subtotal,created_at&created_at=gte."+from+"&created_at=lt."+until;
+  const response=await fetch(url,{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+  const orders=await response.json();
+  if(!response.ok)throw new Error(orders.message||"Could not load weekly orders.");
+  const active=orders.filter(function(order){return order.status!=="cancelled";});
+  const daily=[];
+  for(let offset=6;offset>=0;offset--){
+   const day=new Date(end);day.setDate(day.getDate()-1-offset);
+   const key=day.toLocaleDateString("en-CA");
+   const dayOrders=active.filter(function(order){return new Date(order.created_at).toLocaleDateString("en-CA")===key;});
+   daily.push({label:day.toLocaleDateString(undefined,{weekday:"short",day:"numeric"}),count:dayOrders.length,value:dayOrders.reduce(function(sum,o){return sum+(Number(o.subtotal)||0);},0)});
+  }
+  const maxValue=Math.max(1,...daily.map(function(d){return d.value;}));
+  const dailyHtml=daily.map(function(d){const width=Math.round(d.value/maxValue*100);return '<div class="owner-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+d.label+'</strong><strong>'+money(d.value)+'</strong></div><div style="height:8px;background:#eee4d9;border-radius:8px;margin:8px 0;overflow:hidden"><div style="height:100%;width:'+width+'%;background:var(--brown);border-radius:8px"></div></div><small>'+d.count+' orders</small></div>';}).join("");
+  const total=active.reduce(function(sum,o){return sum+(Number(o.subtotal)||0);},0);
+  let bestHtml='<div class="owner-item">No item sales found in this period.</div>';
+  if(active.length){
+   const ids=active.map(function(o){return o.id;}).filter(Boolean);
+   if(ids.length){
+    const itemUrl=SUPABASE_URL+"/rest/v1/order_items?select=order_id,item_name,quantity,unit_price&order_id=in."+encodeURIComponent("("+ids.join(",")+")");
+    const itemResponse=await fetch(itemUrl,{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+ownerAccessToken}});
+    const items=await itemResponse.json();
+    if(!itemResponse.ok)throw new Error(items.message||"Could not load best-selling items.");
+    const totals={};
+    items.forEach(function(item){const name=item.item_name||"Item";if(!totals[name])totals[name]={quantity:0,value:0};const qty=Number(item.quantity)||0;totals[name].quantity+=qty;totals[name].value+=(Number(item.unit_price)||0)*qty;});
+    const ranked=Object.keys(totals).map(function(name){return {name:name,...totals[name]};}).sort(function(a,b){return b.quantity-a.quantity;}).slice(0,5);
+    if(ranked.length)bestHtml=ranked.map(function(item,index){return '<div class="owner-item"><div><strong>'+(index+1)+'. '+escapeHtml(item.name)+'</strong><small>'+item.quantity+' sold</small></div><strong>'+money(item.value)+'</strong></div>';}).join("");
+   }
+  }
+  panel.innerHTML='<div class="owner-item"><div><strong>7-day order value</strong><small>Excludes cancelled orders</small></div><strong>'+money(total)+'</strong></div><div class="owner-item"><div><strong>Valid orders</strong><small>Last 7 calendar days</small></div><strong>'+active.length+'</strong></div><h4 style="margin:12px 0 4px">Daily performance</h4>'+dailyHtml+'<h4 style="margin:16px 0 4px">Top 5 best-selling items</h4>'+bestHtml;
+ }catch(error){panel.textContent="Could not load 7-day report: "+error.message;}
 }
 async function loadOwnerOrders(){
  const list=document.getElementById("ownerOrdersList");
@@ -751,7 +793,7 @@ render();updateCart();refreshMenuAvailability();loadPublicReviews();loadPublicOf
 // Keep the owner dashboard table availability fresh while it is open.
 setInterval(function(){
  const dashboard=document.getElementById("ownerDashboard");
- if(ownerAccessToken&&dashboard&&dashboard.style.display!=="none"){loadOwnerTableStatus();loadOwnerSalesSummary();}
+ if(ownerAccessToken&&dashboard&&dashboard.style.display!=="none"){loadOwnerTableStatus();loadOwnerSalesSummary();loadOwnerWeeklyReport();}
 },15000);
 const qrTable=new URLSearchParams(window.location.search).get("table");
 if(qrTable){const notice=document.getElementById("tableNotice");notice.textContent="QR opened for Table "+qrTable+". Please select it if it is still available.";notice.style.display="block";loadAvailableTables(qrTable);}
