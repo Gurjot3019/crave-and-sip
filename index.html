@@ -24,7 +24,7 @@ main{max-width:850px;margin:auto;padding:8px 14px 115px}.section-title{font-size
 .item-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:6px}
 .price{font-weight:900;font-size:15px;color:#3a261b}
 .add{background:var(--brown);color:white;border:0;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer;box-shadow:0 3px 8px #2b1e1620}
-.add:hover{background:#493326}
+.add:hover{background:#493326}.customize-btn{margin-top:8px;background:#f7f0e8;border:1px solid var(--line);color:var(--brown);border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer;width:100%}
 .section-title{font-size:21px;font-weight:900;letter-spacing:-.5px;margin:22px 2px 13px}
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.item-photo{height:155px}.item{min-height:285px}.item-content{padding:14px}.item h3{font-size:14px}}
 @media(max-width:360px){.menu-grid{grid-template-columns:1fr}.item{min-height:0}.item-photo{height:165px}.brand{font-size:23px}}.qty{display:flex;align-items:center;gap:9px;font-weight:800}.qty button{width:27px;height:27px;border:0;border-radius:7px;background:var(--gold);font-size:17px;font-weight:bold;cursor:pointer}
@@ -134,11 +134,11 @@ function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
 function render(){
  const tabs=document.getElementById("tabs"),menu=document.getElementById("menu");
  tabs.innerHTML=menuData.map(([cat],i)=>`<button class="tab ${i===0?"active":""}" onclick="showCategory('${slug(cat)}',this)">${cat}</button>`).join("");
- menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);const photo=itemPhotos[name]||'';return `<article class="item"><img class="item-photo" src="${photo}" alt="${name}" loading="lazy"><div class="item-content"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></div></article>`}).join("")}</div></section>`).join("");
+ menu.innerHTML=menuData.map(([cat,items])=>`<section id="${slug(cat)}"><h2 class="section-title">${cat}</h2><div class="menu-grid">${items.map(([name,price])=>{const id=slug(name);const photo=itemPhotos[name]||'';return `<article class="item"><img class="item-photo" src="${photo}" alt="${name}" loading="lazy"><div class="item-content"><h3>${name}</h3><div class="desc">Freshly prepared with care.</div><button class="customize-btn" onclick="customizeItem(&quot;${id}&quot;,&quot;${name}&quot;)">CUSTOMIZE ✨</button><div class="item-bottom"><span class="price">${money(price)}</span><span id="control-${id}"><button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button></span></div></div></article>`}).join("")}</div></section>`).join("");
 }
 function showCategory(id,btn){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
-function changeQty(id,price,name,delta){const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
-function total(){return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0)}
+function changeQty(id,price,name,delta){const next=(cart[id]?.qty||0)+delta;if(next<=0)delete cart[id];else cart[id]={price,name,qty:next,customization:cart[id]?.customization||""};const el=document.getElementById("control-"+id);if(el)el.innerHTML=cart[id]?`<span class="qty"><button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',-1)">−</button>${cart[id].qty}<button onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">+</button></span>`:`<button class="add" onclick="changeQty('${id}',${price},'${name.replace(/'/g,"\\'")}',1)">ADD +</button>`;updateCart()}
+function customizeItem(id,name){if(!cart[id]){alert("Please add this item to your cart first.");return}const value=prompt("Customize "+name+" (e.g. less spicy, no onion, extra cheese):",cart[id].customization||"");if(value===null)return;cart[id].customization=value.trim();openCart()}\nfunction total(){return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0)}
 function count(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
 function updateCart(){document.getElementById("cartCount").textContent=count()+" items";document.getElementById("cartTotal").textContent="Total: "+money(total())}
 function openCart(){if(!count()){alert("Please add an item to your cart first.");return}document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");document.getElementById("modalTotal").textContent=money(total());document.getElementById("overlay").classList.add("show")}
@@ -203,7 +203,7 @@ async function sendOrder(){
  const items=Object.values(cart).map(x=>({
   item_name:x.name,
   quantity:x.qty,
-  unit_price:x.price
+  unit_price:x.price,\n   customizations:x.customization?{note:x.customization}:{}
  }));
  const payload={
   customer_name:customer,
@@ -234,7 +234,7 @@ async function sendOrder(){
   if(!response.ok)throw new Error(result.message||result.details||result.hint||"Could not save the order.");
   if(!result||!result.success||!result.tracking_code)throw new Error("The database did not return an order tracking code.");
 
-  const orderItems=Object.values(cart).map(x=>"• "+x.name+" × "+x.qty+" — "+money(x.price*x.qty)).join("\n");
+  const orderItems=Object.values(cart).map(x=>"• "+x.name+" × "+x.qty+" — "+money(x.price*x.qty)+(x.customization?"\n  Customization: "+x.customization:"")).join("\n");
   const parts=[
    "*CRAVE & SIP ORDER*",
    "",
