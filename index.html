@@ -113,7 +113,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 <div class="owner-overlay" id="ownerOverlay" onclick="if(event.target===this)closeOwnerPanel()"><div class="owner-box"><div class="owner-title"><h2>Crave & Sip Owner</h2><button class="close" onclick="closeOwnerPanel()">×</button></div><div id="ownerLogin"><p class="owner-sub">Sign in with your approved owner account to manage menu availability.</p><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Your owner email"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Owner password"><button class="owner-action" id="ownerLoginButton" onclick="ownerLogin()">SECURE LOGIN</button></div><div id="ownerDashboard" style="display:none"><p class="owner-sub">Switch an item off when it is sold out. Changes are saved to the menu database.</p><div id="ownerStats" class="owner-sub">Loading menu summary...</div><input id="ownerSearch" type="search" placeholder="Search menu items..." oninput="filterOwnerMenu()" style="width:100%;margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:10px"><button class="owner-action" onclick="loadOwnerMenu()">↻ REFRESH MENU</button><div id="ownerMenuList" class="owner-list"></div><div class="owner-orders-head"><h3>Live Table Status</h3><button type="button" onclick="loadOwnerTableStatus()">↻ Refresh tables</button></div><p class="owner-sub">See which tables are occupied and which are free. A table becomes available automatically only when the order is marked CUSTOMER LEFT. Cancelled orders also release the table.</p><div id="ownerTableStats" class="owner-sub">Loading table status...</div><div id="ownerTableList" class="owner-list"></div>
 <div class="owner-orders-head"><h3>Today's Sales Overview</h3><button type="button" onclick="loadOwnerSalesSummary()">↻ Refresh sales</button></div><p class="owner-sub">Today's orders and order value. Cancelled orders are excluded from the value; this is not a payment-settlement total.</p><div id="ownerSalesSummary" class="owner-list"><div class="owner-item">Loading today's sales...</div></div>
 <div class="owner-orders-head"><h3>7-Day Performance</h3><button type="button" onclick="loadOwnerWeeklyReport()">↻ Refresh report</button></div><p class="owner-sub">Daily order value for the last 7 days and the most ordered menu items. Cancelled orders are excluded from order value; figures are not payment-settlement totals.</p><div id="ownerWeeklyReport" class="owner-list"><div class="owner-item">Loading 7-day report...</div></div>
-<div class="owner-orders-head"><h3>Recent Orders</h3><button type="button" onclick="loadOwnerOrders()">↻ Refresh orders</button></div><p class="owner-sub">Review incoming orders and update their preparation status. New orders refresh automatically every 20 seconds.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="ownerOrderSearch" type="search" placeholder="Search code, customer, phone or table..." oninput="filterOwnerOrders()" style="flex:1;min-width:190px;padding:12px;border:1px solid #ddd;border-radius:10px"><select id="ownerOrderStatusFilter" aria-label="Filter orders by status" onchange="filterOwnerOrders()" style="padding:12px;border:1px solid #ddd;border-radius:10px"><option value="all">All statuses</option><option value="received">Received</option><option value="accepted">Accepted</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="served">Served</option><option value="customer_left">Customer left</option><option value="cancelled">Cancelled</option></select></div><p id="ownerOrderFilterEmpty" class="owner-sub" style="display:none">No orders match your search.</p><div id="ownerOrdersList" class="owner-list"></div>
+<div class="owner-orders-head"><h3>Recent Orders</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="loadOwnerOrders()">↻ Refresh orders</button><button type="button" onclick="exportOwnerOrdersCsv()">↓ Export CSV</button></div></div><p class="owner-sub">Review incoming orders and update their preparation status. New orders refresh automatically every 20 seconds.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="ownerOrderSearch" type="search" placeholder="Search code, customer, phone or table..." oninput="filterOwnerOrders()" style="flex:1;min-width:190px;padding:12px;border:1px solid #ddd;border-radius:10px"><select id="ownerOrderStatusFilter" aria-label="Filter orders by status" onchange="filterOwnerOrders()" style="padding:12px;border:1px solid #ddd;border-radius:10px"><option value="all">All statuses</option><option value="received">Received</option><option value="accepted">Accepted</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="served">Served</option><option value="customer_left">Customer left</option><option value="cancelled">Cancelled</option></select></div><p id="ownerOrderFilterEmpty" class="owner-sub" style="display:none">No orders match your search.</p><div id="ownerOrdersList" class="owner-list"></div>
 <div class="owner-orders-head"><h3>Customer Reviews</h3><button type="button" onclick="loadOwnerReviews()">↻ Refresh reviews</button></div>
 <p class="owner-sub">Approve reviews to show them publicly, or hide them.</p>
 <div id="ownerReviewsList" class="owner-list"></div>
@@ -459,6 +459,21 @@ function startOwnerOrdersAutoRefresh(){
   if(ownerAccessToken&&document.getElementById("ownerDashboard").style.display!=="none"&&!list.contains(document.activeElement))loadOwnerOrders(true);
  },20000);
 }
+let ownerOrdersForExport=[];
+function exportOwnerOrdersCsv(){
+ if(!ownerOrdersForExport.length){document.getElementById("ownerMessage").textContent="Load recent orders before exporting.";return;}
+ const quote=function(value){return '"'+String(value??"").replace(/"/g,'""')+'"';};
+ const rows=[["Tracking code","Customer","Phone","Table","Status","Total (INR)","Date","Items"]];
+ ownerOrdersForExport.forEach(function(order){
+  const items=(order.items||[]).map(function(item){return (item.item_name||"Item")+" x"+(item.quantity||1);}).join("; ");
+  rows.push([order.tracking_code,order.customer_name,order.customer_phone,order.table_number,order.status,order.subtotal,order.created_at,items]);
+ });
+ const csv="\\uFEFF"+rows.map(function(row){return row.map(quote).join(",");}).join("\\r\\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);const link=document.createElement("a");
+ link.href=url;link.download="crave-and-sip-recent-orders.csv";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ document.getElementById("ownerMessage").textContent="Recent orders CSV exported.";
+}
 async function loadOwnerOrders(silent=false){
  const list=document.getElementById("ownerOrdersList");
  if(!silent)list.innerHTML="Loading recent orders...";
@@ -479,6 +494,7 @@ async function loadOwnerOrders(silent=false){
     }
    }
   }catch(itemError){console.warn("Could not load order line items",itemError);}
+  ownerOrdersForExport=orders.map(function(order){return Object.assign({},order,{items:itemMap[order.id]||[]});});
   list.innerHTML=orders.map(function(order){
    const current=(statuses.includes(order.status)||order.status==="cancelled")?order.status:"received";
    const orderStatuses=order.status==="cancelled"?statuses.concat("cancelled"):statuses;
