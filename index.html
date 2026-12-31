@@ -281,7 +281,10 @@ function updateCart(){document.getElementById("cartCount").textContent=count()+"
 function openCart(){if(!count()){alert("Please add an item to your cart first.");return}loadAvailableTables(document.getElementById("table")?.value||new URLSearchParams(window.location.search).get("table")||"");document.getElementById("cartItems").innerHTML=Object.values(cart).map(x=>`<div class="cart-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("");const select=document.getElementById("cartOfferSelect");const previous=select.value;select.innerHTML='<option value="">No offer selected</option>'+publicOffers.map(o=>'<option value="'+escapeHtml(o.id)+'">'+escapeHtml(o.title)+" — "+escapeHtml(formatOfferDiscount(o))+'</option>').join("");if(publicOffers.some(o=>o.id===previous))select.value=previous;updateCartTotals();document.getElementById("overlay").classList.add("show")}
 function clearCart(){if(!count())return;if(!confirm("Are you sure you want to remove all items from your cart?"))return;Object.keys(cart).forEach(id=>delete cart[id]);render();updateCart();const offer=document.getElementById("cartOfferSelect");if(offer)offer.value="";closeCart()}
 function closeCart(){document.getElementById("overlay").classList.remove("show")}
-async function trackOrder(){
+let trackingRefreshTimer=null;
+let trackingRequestInProgress=false;
+async function trackOrder(silent=false){
+ if(trackingRequestInProgress)return;
  const code=document.getElementById("trackingCode").value.trim();
  const rawPhone=document.getElementById("trackingPhone").value.trim();
  const digits=rawPhone.replace(/[^0-9]/g,"").replace(/^0/,"");
@@ -290,8 +293,9 @@ async function trackOrder(){
  const button=document.getElementById("trackButton");
  if(!code||!rawPhone){alert("Please enter your tracking code and mobile number.");return}
  if(phone.length<11||phone.length>15){alert("Please enter a valid mobile number.");return}
- button.disabled=true;button.innerHTML="<span>CHECKING ORDER...</span>";
- resultBox.style.display="block";resultBox.textContent="Finding your order details...";
+ trackingRequestInProgress=true;
+ button.disabled=true;if(!silent)button.innerHTML="<span>CHECKING ORDER...</span>";
+ resultBox.style.display="block";if(!silent)resultBox.textContent="Finding your order details...";
  try{
   const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/track_cafe_order",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({p_tracking_code:code,p_customer_phone:phone})});
   const data=await response.json();
@@ -313,9 +317,12 @@ async function trackOrder(){
   resultBox.innerHTML="<div class='track-result-head'><div><strong>Your order update</strong><div class='track-code'>Order "+escapeHtml(data.tracking_code)+"</div></div><span class='track-status'>"+escapeHtml(status)+"</span></div>"+
    (cancelled?"<p class='track-cancelled'>"+note+"</p>":"<div class='track-progress'>"+progress+"</div><p class='track-current-note'>"+note+"</p>")+
    (details.length?"<div class='track-details'>"+details.join("")+"</div>":"")+
-   (items.length?"<div class='track-items-wrap'><strong>What's in your order</strong><ul class='track-items'>"+items.map(function(x){return "<li>"+escapeHtml(x.name||"Item")+" × "+escapeHtml(String(x.quantity||1))+"</li>";}).join("")+"</ul></div>":"");
- }catch(error){resultBox.textContent="Couldn't check your order: "+error.message;}
- finally{button.disabled=false;button.innerHTML="<span>TRACK ORDER</span><span aria-hidden='true'>→</span>";}
+   (items.length?"<div class='track-items-wrap'><strong>What's in your order</strong><ul class='track-items'>"+items.map(function(x){return "<li>"+escapeHtml(x.name||"Item")+" × "+escapeHtml(String(x.quantity||1))+"</li>";}).join("")+"</ul></div>":"")+
+   (!cancelled&&!finished?"<p class='tracking-help'>Live updates: refreshing automatically every 15 seconds.</p>":"");
+  if(trackingRefreshTimer){clearInterval(trackingRefreshTimer);trackingRefreshTimer=null;}
+  if(!cancelled&&!finished){trackingRefreshTimer=setInterval(function(){trackOrder(true);},15000);}
+ }catch(error){if(!silent)resultBox.textContent="Couldn't check your order: "+error.message;}
+ finally{trackingRequestInProgress=false;button.disabled=false;if(!silent)button.innerHTML="<span>TRACK ORDER</span><span aria-hidden='true'>→</span>";}
 }
 
 let ownerAccessToken=null;
