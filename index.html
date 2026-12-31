@@ -40,7 +40,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px}
 .track-btn{width:100%;background:var(--brown);color:#fff;border:0;border-radius:10px;padding:13px;font-weight:900;cursor:pointer}
 .track-result{display:none;margin-top:13px;padding:13px;border-radius:11px;background:#f8f2eb;font-size:13px;line-height:1.6}
 .track-status{display:inline-block;padding:5px 10px;border-radius:20px;background:#f4b41a;color:var(--brown);font-weight:900;text-transform:capitalize}
-.track-items{margin:8px 0 0;padding-left:18px}
+.track-items{margin:8px 0 0;padding-left:18px}.track-progress{display:flex;justify-content:space-between;gap:4px;margin:18px 0 12px}.track-step{flex:1;min-width:0;text-align:center;position:relative;color:#9b9087}.track-step span{display:grid;place-items:center;width:25px;height:25px;margin:0 auto 5px;border:2px solid #d9cabc;border-radius:50%;font-size:11px;font-weight:900;background:#fff}.track-step.done{color:#16804a}.track-step.done span{background:#16804a;color:#fff;border-color:#16804a}.track-step.current small{font-weight:900;color:var(--brown)}.track-step small{font-size:9px;display:block;overflow-wrap:anywhere}.track-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}.track-details>div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px}.track-details small,.track-details strong{display:block}.track-details small{font-size:10px;color:var(--muted);margin-bottom:4px}.track-details strong{font-size:12px;overflow-wrap:anywhere}.track-cancelled{color:#a32929;font-weight:700;margin:12px 0 0}
 
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center}.modal{border-radius:18px}.tabs{justify-content:center;top:76px}}
 @media(max-width:360px){.menu-grid{grid-template-columns:1fr}.brand{font-size:23px}}
@@ -309,10 +309,21 @@ async function trackOrder(){
    resultBox.textContent=(data&&data.message)||"Order not found. Please check your tracking code and phone number.";
    return;
   }
-  const status=String(data.status||"received").replace(/_/g," ");
+  const rawStatus=String(data.status||"received").toLowerCase();
+  const status=rawStatus.replace(/_/g," ");
   const items=Array.isArray(data.items)?data.items:[];
+  const stages=["received","accepted","preparing","ready","served"];
+  const cancelled=rawStatus==="cancelled";
+  const currentStage=stages.indexOf(rawStatus);
+  const progress=cancelled?"":stages.map(function(stage,index){const complete=index<=currentStage;return "<div class='track-step "+(complete?"done":"")+(index===currentStage?" current":"")+"'><span>"+(complete?"✓":(index+1))+"</span><small>"+stage.charAt(0).toUpperCase()+stage.slice(1)+"</small></div>";}).join("");
+  const details=[];
+  if(data.table_number)details.push("<div><small>Table</small><strong>"+escapeHtml(String(data.table_number))+"</strong></div>");
+  if(data.subtotal!==undefined&&data.subtotal!==null)details.push("<div><small>Order total</small><strong>"+escapeHtml(money(Number(data.subtotal)||0))+"</strong></div>");
+  if(data.created_at){const date=new Date(data.created_at);if(!isNaN(date.getTime()))details.push("<div><small>Placed on</small><strong>"+escapeHtml(date.toLocaleString())+"</strong></div>");}
   resultBox.innerHTML="<strong>Order found!</strong><br>Tracking code: "+escapeHtml(data.tracking_code)+
    "<br>Status: <span class='track-status'>"+escapeHtml(status)+"</span>"+
+   (cancelled?"<p class='track-cancelled'>This order has been cancelled. Please contact the café if you need help.</p>":"<div class='track-progress'>"+progress+"</div>")+
+   (details.length?"<div class='track-details'>"+details.join("")+"</div>":"")+
    (items.length?"<br><strong>Items</strong><ul class='track-items'>"+items.map(x=>"<li>"+escapeHtml(x.name)+" × "+escapeHtml(String(x.quantity))+"</li>").join("")+"</ul>":"");
  }catch(error){
   resultBox.textContent="Could not check your order: "+error.message;
